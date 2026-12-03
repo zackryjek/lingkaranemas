@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Teori Stellar - Stellar Temperature Classifier (A07)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Silkscreen:wght@400;700&family=VT323&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/teori.css') }}">
+</head>
+<body>
+  <div id="crt-screen" class="crt-overlay" aria-hidden="true"></div>
+  <div id="toast" class="toast hidden" role="status"><span id="toast-text"></span></div>
+
+  <div class="container">
+    <header class="hud">
+      <div class="header-left">
+        <a href="{{ url_for('menu_awal') }}" class="btn btn-secondary" id="btn-back" title="Kembali ke Menu Utama">&#8592;</a>
+        <div>
+          <h1>TEORI STELLAR</h1>
+          <p>Landasan fisika &amp; astronomi di balik <strong>Stellar Classifier (A07)</strong></p>
+        </div>
+      </div>
+      <div class="hud-right">
+        <button type="button" class="toggle" id="btn-crt">CRT: <span id="crt-label">ON</span></button>
+        <button type="button" class="toggle" id="btn-sfx">SFX: <span id="sfx-label">ON</span></button>
+      </div>
+    </header>
+
+    <p class="section-tag">// DAFTAR ISI</p>
+    <div class="rpg-window" style="margin-bottom: 30px;">
+      <p style="font-size:1.1rem;line-height:1.3;">
+        Angka dalam kurung siku, misalnya <span class="cite">[1]</span>, merujuk ke <a href="#pustaka" style="color:var(--yellow)">Daftar Pustaka</a> di bagian bawah halaman.
+        Klik judul bagian untuk membuka atau menutupnya.
+      </p>
+      <div class="toc">
+        <a href="#t1">01 Radiasi Benda Hitam</a>
+        <a href="#t2">02 Hukum Wien</a>
+        <a href="#t3">03 Stefan-Boltzmann</a>
+        <a href="#t4">04 Magnitudo &amp; Jarak</a>
+        <a href="#t5">05 Klasifikasi Harvard</a>
+        <a href="#t6">06 Kelas Luminositas MK</a>
+        <a href="#t7">07 Diagram H-R</a>
+        <a href="#t8">08 Evolusi Bintang</a>
+        <a href="#t9">09 Tipe pada Dataset</a>
+        <a href="#t10">10 Data &amp; Metode ML</a>
+        <a href="#t11">11 Batasan Sistem</a>
+        <a href="#t12">12 Kalkulator Mini</a>
+        <a href="#pustaka">13 Daftar Pustaka</a>
+      </div>
+      <div class="btn-group" style="margin-top:14px;">
+        <button type="button" class="btn" id="btn-open-all">BUKA SEMUA</button>
+        <button type="button" class="btn btn-secondary" id="btn-close-all">TUTUP SEMUA</button>
+      </div>
+    </div>
+
+    <!-- 01 -->
+    <details class="theory" id="t1" open>
+      <summary>01 // RADIASI BENDA HITAM &amp; HUKUM PLANCK</summary>
+      <div class="theory-body">
+        <p>Bintang dapat dianggap mendekati <strong>benda hitam</strong>, yaitu benda ideal yang menyerap semua radiasi dan memancarkan spektrum kontinu yang <em>hanya bergantung pada suhunya</em>. Spektrum ini dirumuskan Max Planck (1900) sebagai kerapatan fluks per satuan panjang gelombang <span class="cite">[1][2]</span>:</p>
+        <div class="formula">B<sub>&lambda;</sub>(T) = (2hc<sup>2</sup> / &lambda;<sup>5</sup>) &middot; 1 / (e<sup>hc/&lambda;kT</sup> &minus; 1)
+          <small>h = tetapan Planck, c = laju cahaya, k = tetapan Boltzmann, T = suhu (K)</small></div>
+        <p>Bintang bukan benda hitam sempurna karena atmosfernya menyerap pada panjang gelombang tertentu (garis spektrum), namun bentuk keseluruhan spektrumnya cukup dekat sehingga <strong>suhu efektif</strong> (T<sub>eff</sub>) dapat didefinisikan: suhu benda hitam yang memancarkan luminositas yang sama per satuan luas permukaan <span class="cite">[1]</span>.</p>
+        <h4>Mengapa penting bagi aplikasi ini?</h4>
+        <ul>
+          <li>Kolom <strong>Suhu (K)</strong> adalah suhu efektif, input utama klasifikasi.</li>
+          <li>Warna bintang (biru, putih, kuning, oranye, merah) adalah konsekuensi langsung dari bentuk kurva Planck pada suhu berbeda.</li>
+        </ul>
+      </div>
+    </details>
+
+    <!-- 02 -->
+    <details class="theory" id="t2" open>
+      <summary>02 // HUKUM PERGESERAN WIEN</summary>
+      <div class="theory-body">
+        <p>Dengan mencari puncak kurva Planck (turunan terhadap &lambda; sama dengan nol), diperoleh <strong>Hukum Pergeseran Wien</strong>: semakin panas suatu benda, semakin pendek panjang gelombang puncak radiasinya <span class="cite">[1][3]</span>.</p>
+        <div class="formula">&lambda;<sub>maks</sub> &middot; T = b = 2,897771955 &times; 10<sup>&minus;3</sup> m&middot;K
+          <small>Kode: <code>lambda_max_nm = 2897771.955 / suhu</code> (hasil dalam nanometer)</small></div>
+        <p><strong>Contoh:</strong> Matahari (T<sub>eff</sub> = 5772 K) memiliki &lambda;<sub>maks</sub> &asymp; 502 nm (hijau-kuning, di dalam cahaya tampak). Bintang 30.000 K memuncak pada &asymp; 97 nm (ultraviolet jauh), sedangkan bintang 3.000 K pada &asymp; 966 nm (inframerah dekat) sehingga tampak merah <span class="cite">[1]</span>.</p>
+        <div class="note">Catatan: puncak pada &lambda; tertentu tidak berarti warna yang <em>terlihat</em> sama persis. Mata manusia menilai warna dari bauran seluruh spektrum tampak, sehingga Matahari terlihat putih-kekuningan, bukan hijau.</div>
+      </div>
+    </details>
+
+    <!-- 03 -->
+    <details class="theory" id="t3" open>
+      <summary>03 // HUKUM STEFAN-BOLTZMANN: LUMINOSITAS, RADIUS, SUHU</summary>
+      <div class="theory-body">
+        <p>Daya total yang dipancarkan benda hitam per satuan luas sebanding dengan pangkat empat suhunya (Stefan, 1879; Boltzmann, 1884). Untuk bintang bulat berjari-jari R <span class="cite">[1][3]</span>:</p>
+        <div class="formula">L = 4&pi;R<sup>2</sup>&sigma;T<sub>eff</sub><sup>4</sup>
+          <small>&sigma; = 5,670374 &times; 10<sup>&minus;8</sup> W m<sup>&minus;2</sup> K<sup>&minus;4</sup></small></div>
+        <p>Dalam satuan surya (cara yang dipakai pada kolom L dan R di aplikasi ini):</p>
+        <div class="formula">L / L<sub>&#9737;</sub> = (R / R<sub>&#9737;</sub>)<sup>2</sup> &middot; (T / T<sub>&#9737;</sub>)<sup>4</sup>
+          <small>Kode konversi dataset: <code>R = sqrt(L) / (T / 5772)**2</code></small></div>
+        <p>Nilai nominal Matahari yang disepakati IAU (Resolusi B3, 2015): T<sub>eff,&#9737;</sub> = 5772 K, L<sub>&#9737;</sub> = 3,828 &times; 10<sup>26</sup> W, R<sub>&#9737;</sub> = 6,957 &times; 10<sup>8</sup> m <span class="cite">[9]</span>.</p>
+        <h4>Makna fisis</h4>
+        <ul>
+          <li>Dua bintang bersuhu sama tetapi luminositas berbeda 10.000&times; pasti berbeda radius 100&times;. Inilah sebabnya <strong>raksasa</strong> dan <strong>katai</strong> bisa memiliki kelas spektral sama.</li>
+          <li>Karena itu aplikasi memakai <strong>empat fitur</strong> (T, L, R, A_M), bukan suhu saja, untuk menebak fase evolusi.</li>
+        </ul>
+      </div>
+    </details>
+
+    <!-- 04 -->
+    <details class="theory" id="t4">
+      <summary>04 // MAGNITUDO SEMU, ABSOLUT &amp; MODULUS JARAK</summary>
+      <div class="theory-body">
+        <p>Skala magnitudo bersifat logaritmik: selisih 5 magnitudo setara perbandingan fluks 100&times;, dan bintang yang lebih terang memiliki magnitudo lebih kecil <span class="cite">[1][3]</span>.</p>
+        <ul>
+          <li><strong>Magnitudo semu (m)</strong>: kecerlangan seperti terlihat dari Bumi.</li>
+          <li><strong>Magnitudo absolut (M)</strong>: magnitudo jika bintang diletakkan pada jarak baku 10 parsek. Ini ukuran kecerlangan <em>intrinsik</em>.</li>
+        </ul>
+        <div class="formula">m &minus; M = 5 log<sub>10</sub>(d / 10 pc)
+          <small>(m &minus; M) disebut modulus jarak; d dalam parsek</small></div>
+        <div class="formula">M<sub>bol</sub> = M<sub>bol,&#9737;</sub> &minus; 2,5 log<sub>10</sub>(L / L<sub>&#9737;</sub>)
+          <small>M<sub>bol,&#9737;</sub> = 4,74 (nilai nominal IAU 2015) <span class="cite">[9]</span></small></div>
+        <div class="note">Nilai bawaan aplikasi 4,83 adalah magnitudo absolut Matahari pada pita visual (V), sedangkan 4,74 adalah magnitudo absolut <em>bolometrik</em> (seluruh panjang gelombang). Keduanya berbeda karena koreksi bolometrik. Kolom A_M pada dataset HYG berasal dari <code>absmag</code>, yaitu magnitudo absolut visual.</div>
+      </div>
+    </details>
+
+    <!-- 05 -->
+    <details class="theory" id="t5" open>
+      <summary>05 // KLASIFIKASI SPEKTRAL HARVARD (O B A F G K M)</summary>
+      <div class="theory-body">
+        <p>Sistem Harvard disusun di Harvard College Observatory, dengan kontribusi utama <strong>Annie Jump Cannon</strong>, dan dipublikasikan dalam <em>Henry Draper Catalogue</em> (1918&ndash;1924) yang memuat sekitar 225.000 bintang <span class="cite">[6]</span>. Awalnya kelas disusun menurut kekuatan garis hidrogen (A, B, C, &hellip;), lalu disusun ulang menjadi urutan suhu menurun: <strong>O, B, A, F, G, K, M</strong>.</p>
+        <p>Penjelasan fisisnya diberikan <strong>Cecilia Payne</strong> (1925) dengan memakai persamaan ionisasi Saha (1920): perbedaan tampilan garis spektrum antarkelas terutama mencerminkan perbedaan <em>suhu</em> atmosfer, bukan perbedaan komposisi besar-besaran <span class="cite">[7][8]</span>.</p>
+
+        <div class="table-scroll theory-table">
+          <table>
+            <thead><tr><th>KELAS</th><th>SUHU (K)</th><th>WARNA</th><th>CIRI SPEKTRUM</th><th>CONTOH</th></tr></thead>
+            <tbody>
+              <tr><td><span class="swatch" style="background:#41a6f6"></span>O</td><td>&gt; 30.000</td><td>Biru</td><td>Garis He II (helium terionisasi); sangat panas, UV kuat</td><td>Mintaka</td></tr>
+              <tr><td><span class="swatch" style="background:#9be0ff"></span>B</td><td>10.000 &ndash; 30.000</td><td>Biru-putih</td><td>Garis He I (helium netral), H menguat</td><td>Rigel, Spica</td></tr>
+              <tr><td><span class="swatch" style="background:#f4f4f4"></span>A</td><td>7.500 &ndash; 10.000</td><td>Putih</td><td>Garis Balmer hidrogen terkuat</td><td>Sirius, Vega</td></tr>
+              <tr><td><span class="swatch" style="background:#fff0a8"></span>F</td><td>6.000 &ndash; 7.500</td><td>Kuning-putih</td><td>H melemah; Ca II dan logam terionisasi menguat</td><td>Procyon</td></tr>
+              <tr><td><span class="swatch" style="background:#ffcd75"></span>G</td><td>5.200 &ndash; 6.000</td><td>Kuning</td><td>Ca II sangat kuat, logam netral</td><td>Matahari (G2)</td></tr>
+              <tr><td><span class="swatch" style="background:#ef7d57"></span>K</td><td>3.700 &ndash; 5.200</td><td>Oranye</td><td>Logam netral dominan; pita molekul mulai muncul</td><td>Arcturus, Aldebaran</td></tr>
+              <tr><td><span class="swatch" style="background:#b13e53"></span>M</td><td>&lt; 3.700</td><td>Merah</td><td>Pita molekul TiO kuat</td><td>Betelgeuse, Proxima Centauri</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>Setiap kelas dibagi lagi menjadi subkelas 0&ndash;9 (Matahari = G2). Ambang suhu di atas adalah nilai konvensional yang sama dengan yang dipakai fungsi <code>proses_fisika_dan_ml()</code>; rentang pada buku teks dapat berbeda beberapa ratus kelvin karena kelas ditentukan dari garis spektrum, bukan dari suhu langsung <span class="cite">[1][4]</span>.</p>
+        <div class="note">Cara mengingat urutan: <strong>O</strong>h <strong>B</strong>e <strong>A</strong> <strong>F</strong>ine <strong>G</strong>irl/<strong>G</strong>uy, <strong>K</strong>iss <strong>M</strong>e. Bintang kelas M adalah yang paling banyak di Galaksi (kira-kira tiga perempat bintang di sekitar Matahari), sedangkan kelas O sangat langka.</div>
+      </div>
+    </details>
+
+    <!-- 06 -->
+    <details class="theory" id="t6">
+      <summary>06 // KELAS LUMINOSITAS MORGAN-KEENAN (MK / YERKES)</summary>
+      <div class="theory-body">
+        <p>Kelas Harvard hanya mengukur suhu. William W. Morgan, Philip C. Keenan, dan Edith Kellman (1943) menambahkan <strong>kelas luminositas</strong> berbasis lebar dan kekuatan garis spektrum, yang peka terhadap tekanan atmosfer dan berarti terhadap <em>ukuran</em> bintang <span class="cite">[5]</span>. Bintang Matahari ditulis <strong>G2 V</strong>.</p>
+        <div class="table-scroll theory-table">
+          <table>
+            <thead><tr><th>KELAS</th><th>NAMA</th><th>CONTOH</th></tr></thead>
+            <tbody>
+              <tr><td>0 / Ia+</td><td>Hiperraksasa</td><td>Rho Cassiopeiae</td></tr>
+              <tr><td>Ia, Iab, Ib</td><td>Maharaksasa (supergiant)</td><td>Rigel (B8 Ia), Betelgeuse</td></tr>
+              <tr><td>II</td><td>Raksasa terang</td><td>&mdash;</td></tr>
+              <tr><td>III</td><td>Raksasa</td><td>Arcturus (K1.5 III)</td></tr>
+              <tr><td>IV</td><td>Sub-raksasa</td><td>Procyon (F5 IV-V)</td></tr>
+              <tr><td>V</td><td>Deret utama (katai)</td><td>Matahari (G2 V), Sirius A</td></tr>
+              <tr><td>VI / sd</td><td>Sub-katai</td><td>Kapteyn's Star</td></tr>
+              <tr><td>VII / D</td><td>Katai putih</td><td>Sirius B</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>Skrip <code>buat_stars_hyg.py</code> mengurai tipe MK dari kolom <code>spect</code> dengan ekspresi reguler, lalu memetakan kelas luminositasnya ke enam tipe pada dataset (lihat bagian 09).</p>
+      </div>
+    </details>
+
+    <!-- 07 -->
+    <details class="theory" id="t7">
+      <summary>07 // DIAGRAM HERTZSPRUNG-RUSSELL (H-R)</summary>
+      <div class="theory-body">
+        <p>Ejnar Hertzsprung (1911) dan Henry Norris Russell (1913&ndash;1914) memplot luminositas (atau magnitudo absolut) terhadap kelas spektral (atau suhu). Bintang <em>tidak</em> tersebar acak, melainkan menumpuk pada daerah tertentu <span class="cite">[1][17]</span>:</p>
+        <ul>
+          <li><strong>Deret utama</strong>: pita diagonal dari panas-terang (kiri atas) ke dingin-redup (kanan bawah); sekitar 90% umur bintang dihabiskan di sini.</li>
+          <li><strong>Cabang raksasa &amp; maharaksasa</strong>: kanan atas, dingin namun sangat terang karena radiusnya besar.</li>
+          <li><strong>Katai putih</strong>: kiri bawah, panas namun redup karena sangat kecil (sebesar Bumi).</li>
+        </ul>
+        <p>Konvensi diagram H-R: sumbu suhu <em>dibalik</em> (panas di kiri). Hubungan L-R-T pada bagian 03 menjelaskan mengapa garis radius konstan berupa diagonal pada diagram ini.</p>
+        <div class="note">Fakta ini adalah alasan fisika mengapa Random Forest dapat menebak fase evolusi: wilayah (T, L, R, A_M) tiap tipe bintang relatif terpisah pada ruang fitur.</div>
+      </div>
+    </details>
+
+    <!-- 08 -->
+    <details class="theory" id="t8">
+      <summary>08 // EVOLUSI BINTANG BERDASARKAN MASSA</summary>
+      <div class="theory-body">
+        <p>Massa awal adalah penentu utama nasib bintang <span class="cite">[1][3]</span>.</p>
+        <h4>Tahapan umum</h4>
+        <ul>
+          <li><strong>Awan molekul &rarr; protobintang</strong>: keruntuhan gravitasi awan gas dan debu.</li>
+          <li><strong>Deret utama</strong>: inti membakar hidrogen menjadi helium. Bintang bermassa kecil memakai rantai proton-proton; pada massa lebih besar siklus CNO dominan.</li>
+          <li><strong>Raksasa merah / maharaksasa</strong>: hidrogen inti habis, selubung mengembang dan mendingin.</li>
+          <li><strong>Tahap akhir</strong>: bergantung massa (lihat tabel).</li>
+        </ul>
+        <div class="table-scroll theory-table">
+          <table>
+            <thead><tr><th>MASSA AWAL (perkiraan)</th><th>NASIB</th><th>KETERANGAN</th></tr></thead>
+            <tbody>
+              <tr><td>&lt; 0,08 M<sub>&#9737;</sub></td><td>Katai cokelat</td><td>Tidak mampu fusi hidrogen stabil; batas &asymp; 75 massa Jupiter <span class="cite">[14]</span></td></tr>
+              <tr><td>0,08 &ndash; 0,5 M<sub>&#9737;</sub></td><td>Katai merah &rarr; katai putih helium</td><td>Umur jauh melebihi umur alam semesta saat ini</td></tr>
+              <tr><td>0,5 &ndash; &asymp;8 M<sub>&#9737;</sub></td><td>Raksasa &rarr; nebula planet &rarr; katai putih</td><td>Matahari berakhir di jalur ini (&asymp; 10 miliar tahun di deret utama)</td></tr>
+              <tr><td>&gt; &asymp;8 M<sub>&#9737;</sub></td><td>Maharaksasa &rarr; supernova runtuh-inti</td><td>Sisa: bintang neutron atau lubang hitam</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <h4>Hubungan penting</h4>
+        <div class="formula">L &prop; M<sup>&asymp;3,5</sup> &nbsp;&nbsp;&rArr;&nbsp;&nbsp; t<sub>DU</sub> &prop; M / L &prop; M<sup>&asymp;&minus;2,5</sup>
+          <small>Hubungan massa-luminosit untuk deret utama (eksponen bergantung rentang massa) <span class="cite">[1]</span></small></div>
+        <p>Artinya bintang bermassa 10&times; Matahari berpijar sekitar 3.000&times; lebih terang, tetapi umurnya hanya sekitar 1/300 (10<sup>&minus;2,5</sup>) dari umur Matahari. Bintang kelas O/B hidup jutaan tahun saja, sedangkan katai M hidup triliunan tahun.</p>
+        <p><strong>Batas Chandrasekhar</strong> (&asymp; 1,4 M<sub>&#9737;</sub>): massa maksimum katai putih yang ditopang tekanan degenerasi elektron; di atasnya inti runtuh <span class="cite">[13]</span>.</p>
+      </div>
+    </details>
+
+    <!-- 09 -->
+    <details class="theory" id="t9">
+      <summary>09 // TIPE BINTANG PADA DATASET (STARS.CSV)</summary>
+      <div class="theory-body">
+        <p>Aplikasi memakai skema enam tipe (0&ndash;5), mengikuti format dataset klasik "Stars" yang umum dipakai untuk latihan klasifikasi:</p>
+        <div class="table-scroll theory-table">
+          <table>
+            <thead><tr><th>TIPE</th><th>NAMA</th><th>CIRI FISIS</th><th>ATURAN DI buat_stars_hyg.py</th></tr></thead>
+            <tbody>
+              <tr><td>0</td><td>Brown Dwarf</td><td>Sangat redup, dingin (&lt; &asymp;2.500 K)</td><td>Tidak dibentuk oleh skrip</td></tr>
+              <tr><td>1</td><td>Red Dwarf</td><td>Kelas M, deret utama, L kecil</td><td>kelas V, kelas M, L &le; 0,2</td></tr>
+              <tr><td>2</td><td>White Dwarf</td><td>Panas, redup, R &asymp; 0,01 R<sub>&#9737;</sub></td><td>tipe spektrum diawali "D"</td></tr>
+              <tr><td>3</td><td>Main Sequence</td><td>Pembakar H di inti</td><td>kelas V non-M, 10<sup>&minus;3</sup> &le; L &le; 10<sup>6</sup>, R &le; 30</td></tr>
+              <tr><td>4</td><td>Supergiant</td><td>L &asymp; 10<sup>3</sup>&ndash;10<sup>6</sup> L<sub>&#9737;</sub></td><td>kelas Ia/Iab/Ib/I, rentang L dan R tertentu</td></tr>
+              <tr><td>5</td><td>Hypergiant</td><td>Paling terang dan besar</td><td>Ia/Ia+, L 5&times;10<sup>5</sup>&ndash;10<sup>7</sup>, R 500&ndash;2500</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>Rentang luminositas dan radius di atas bersifat <strong>heuristik rancangan tim</strong>, bukan definisi baku IAU. Batas "hiperraksasa" dalam literatur pun tidak tunggal <span class="cite">[1]</span>.</p>
+      </div>
+    </details>
+
+    <!-- 10 -->
+    <details class="theory" id="t10">
+      <summary>10 // DATA &amp; METODE MACHINE LEARNING</summary>
+      <div class="theory-body">
+        <h4>Sumber data: HYG Database v4.2</h4>
+        <p>HYG menggabungkan tiga katalog: <strong>H</strong>ipparcos, <strong>Y</strong>ale Bright Star Catalog, dan <strong>G</strong>liese/Gliese-Jahreiss. Data posisi dan paralaks Hipparcos berasal dari misi ESA <span class="cite">[15]</span>. Lisensi CC BY-SA 4.0 sehingga atribusi wajib dicantumkan.</p>
+        <h4>Suhu dari indeks warna B&minus;V</h4>
+        <p>HYG tidak menyimpan suhu langsung. Skrip memakai kalibrasi Ballesteros (2012) yang menurunkan T<sub>eff</sub> dari indeks warna B&minus;V dengan menganggap bintang sebagai benda hitam <span class="cite">[10]</span>:</p>
+        <div class="formula">T = 4600 K &middot; [ 1/(0,92&middot;(B&minus;V) + 1,7) + 1/(0,92&middot;(B&minus;V) + 0,62) ]</div>
+        <h4>Random Forest</h4>
+        <p><strong>Random Forest</strong> (Breiman, 2001) adalah ansambel banyak pohon keputusan. Tiap pohon dilatih pada sampel bootstrap data dan memilih pemisah dari subset fitur acak, lalu hasil akhir diperoleh dengan pemungutan suara mayoritas <span class="cite">[11]</span>. Implementasi memakai <code>scikit-learn</code> <span class="cite">[12]</span>.</p>
+        <ul>
+          <li><strong>Model 1</strong> memprediksi kelas spektral (O&ndash;M); <strong>Model 2</strong> memprediksi tipe/fase evolusi (0&ndash;5). Fitur keduanya: T, L, R, A_M.</li>
+          <li><strong>Akurasi</strong> yang tampil di HUD dihitung pada 20% data uji yang tidak dipakai melatih (<code>train_test_split</code>, <code>random_state=42</code>), lalu model dilatih ulang pada seluruh data.</li>
+          <li><strong>Keyakinan (%)</strong> adalah proporsi suara pohon untuk kelas terbanyak (<code>predict_proba</code>). Ini <em>skor relatif</em>, bukan peluang terkalibrasi.</li>
+        </ul>
+      </div>
+    </details>
+
+    <!-- 11 -->
+    <details class="theory" id="t11">
+      <summary>11 // BATASAN &amp; CATATAN ILMIAH SISTEM</summary>
+      <div class="theory-body">
+        <ul>
+          <li><strong>Teori vs AI bisa berbeda.</strong> Kelas Harvard "teori" murni dari ambang suhu; label dataset berasal dari tipe MK pada katalog, sedangkan suhunya dihitung dari warna. Perbedaan satu kelas wajar.</li>
+          <li><strong>Kemerahan antarbintang</strong> (<em>interstellar reddening</em>) membuat bintang jauh tampak lebih merah sehingga suhu dari B&minus;V terlalu rendah. Skrip menyaring selisih lebih dari satu kelas, tetapi tidak menghilangkannya seluruhnya.</li>
+          <li><strong>Hanya suhu terisi.</strong> Bila L, R, A_M dikosongkan, aplikasi memakai nilai Matahari; fase evolusi bisa menyesatkan (bintang 3.500 K tidak mungkin ber-L = 1 sekaligus katai merah biasa).</li>
+          <li><strong>Dataset diseimbangkan buatan</strong> (maks. 120 per tipe), sehingga proporsi di dataset <em>bukan</em> proporsi nyata di Galaksi, dan akurasi tidak boleh dibaca sebagai akurasi pada seluruh bintang.</li>
+          <li><strong>Kelas luminositas II, III, IV dibuang</strong> dari dataset, jadi raksasa dan sub-raksasa tidak dikenali model.</li>
+          <li><strong>Brown dwarf (tipe 0)</strong> tercantum pada kamus <code>TIPE_BINTANG</code> tetapi tidak dibentuk skrip, sehingga model tidak pernah memprediksinya.</li>
+        </ul>
+      </div>
+    </details>
+
+    <!-- 12 -->
+    <details class="theory" id="t12">
+      <summary>12 // KALKULATOR MINI: WIEN &amp; STEFAN-BOLTZMANN</summary>
+      <div class="theory-body">
+        <p>Masukkan suhu dan radius untuk melihat puncak radiasi, luminositas, dan kelas Harvard secara langsung (hitungan di browser, tidak memakai model AI).</p>
+        <div class="calc-grid">
+          <div><label for="c-suhu">SUHU (K)</label><input type="number" id="c-suhu" value="5772" min="1"></div>
+          <div><label for="c-rad">RADIUS (R/R&#9737;)</label><input type="number" id="c-rad" value="1" step="any" min="0"></div>
+        </div>
+        <div class="btn-group"><button type="button" class="btn" id="c-btn">&#9654; HITUNG</button></div>
+        <div class="calc-out" id="c-out">Tekan HITUNG.</div>
+      </div>
+    </details>
+
+    <!-- PUSTAKA -->
+    <div class="rpg-window table-panel" id="pustaka" style="margin-bottom:20px;">
+      <h3 style="color:var(--yellow);border-color:#000">13 // DAFTAR PUSTAKA</h3>
+      <div class="ref-group">// BUKU TEKS</div>
+      <ul class="ref-list">
+        <li>[1] Carroll, B. W., &amp; Ostlie, D. A. (2017). <em>An Introduction to Modern Astrophysics</em> (2nd ed.). Cambridge University Press.</li>
+        <li>[2] Kutner, M. L. (2003). <em>Astronomy: A Physical Perspective</em> (2nd ed.). Cambridge University Press.</li>
+        <li>[3] Karttunen, H., Kr&ouml;ger, P., Oja, H., Poutanen, M., &amp; Donner, K. J. (Eds.). (2017). <em>Fundamental Astronomy</em> (6th ed.). Springer.</li>
+        <li>[4] Gray, R. O., &amp; Corbally, C. J. (2009). <em>Stellar Spectral Classification</em>. Princeton University Press.</li>
+      </ul>
+      <div class="ref-group">// KLASIFIKASI &amp; FISIKA BINTANG</div>
+      <ul class="ref-list">
+        <li>[5] Morgan, W. W., Keenan, P. C., &amp; Kellman, E. (1943). <em>An Atlas of Stellar Spectra, with an Outline of Spectral Classification</em>. University of Chicago Press.</li>
+        <li>[6] Cannon, A. J., &amp; Pickering, E. C. (1918&ndash;1924). The Henry Draper Catalogue. <em>Annals of the Astronomical Observatory of Harvard College</em>, vols. 91&ndash;99.</li>
+        <li>[7] Payne, C. H. (1925). <em>Stellar Atmospheres</em> (Ph.D. thesis). Radcliffe College / Harvard Observatory.</li>
+        <li>[8] Saha, M. N. (1920). Ionization in the solar chromosphere. <em>Philosophical Magazine</em>, 40, 472&ndash;488.</li>
+        <li>[13] Chandrasekhar, S. (1931). The maximum mass of ideal white dwarfs. <em>The Astrophysical Journal</em>, 74, 81&ndash;82.</li>
+        <li>[14] Burrows, A., Hubbard, W. B., Lunine, J. I., &amp; Liebert, J. (2001). The theory of brown dwarfs and extrasolar giant planets. <em>Reviews of Modern Physics</em>, 73, 719&ndash;765.</li>
+        <li>[17] Russell, H. N. (1914). Relations between the spectra and other characteristics of the stars. <em>Popular Astronomy</em>, 22.</li>
+      </ul>
+      <div class="ref-group">// KONSTANTA, DATA &amp; METODE</div>
+      <ul class="ref-list">
+        <li>[9] Pr&scaron;a, A., et al. (2016). Nominal values for selected solar and planetary quantities: IAU 2015 Resolution B3. <em>The Astronomical Journal</em>, 152, 41.</li>
+        <li>[10] Ballesteros, F. J. (2012). New insights into black bodies. <em>EPL (Europhysics Letters)</em>, 97, 34008.</li>
+        <li>[11] Breiman, L. (2001). Random forests. <em>Machine Learning</em>, 45(1), 5&ndash;32.</li>
+        <li>[12] Pedregosa, F., et al. (2011). Scikit-learn: Machine learning in Python. <em>Journal of Machine Learning Research</em>, 12, 2825&ndash;2830.</li>
+        <li>[15] ESA. (1997). <em>The Hipparcos and Tycho Catalogues</em> (ESA SP-1200). European Space Agency. HYG Database v4.2: astronexus.com/hyg (CC BY-SA 4.0).</li>
+      </ul>
+      <p style="font-size:1rem;margin-top:14px;color:var(--gray);">Kutipan primer (Planck 1900, Wien 1893, Stefan 1879, Boltzmann 1884, Hertzsprung 1911) disebut di dalam teks sebagai konteks sejarah; rujuk buku teks [1] untuk uraian modernnya.</p>
+    </div>
+
+    <div class="btn-group" style="margin: 10px 0 20px;">
+      <a href="{{ url_for('index') }}" class="btn" id="btn-play">&#9654; MULAI SCAN BINTANG</a>
+      <a href="{{ url_for('menu_awal') }}" class="btn btn-secondary" id="btn-menu">&#8592; MENU</a>
+    </div>
+
+    <p class="footer-note">STELLAR CLASSIFIER A07 &copy; 1994-2026 &mdash; FISIKA UPI</p>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+      const $ = (id) => document.getElementById(id);
+      let audioCtx = null;
+      let sfxOn = localStorage.getItem("sfxOn") !== "false";
+
+      function tone(freq, type, dur, vol) {
+        if (!sfxOn) return;
+        try {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          audioCtx = audioCtx || new AC();
+          if (audioCtx.state === "suspended") audioCtx.resume();
+          const t = audioCtx.currentTime;
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = type || "square";
+          osc.frequency.setValueAtTime(freq, t);
+          gain.gain.setValueAtTime(vol || 0.06, t);
+          gain.gain.exponentialRampToValueAtTime(0.001, t + dur);
+          osc.connect(gain); gain.connect(audioCtx.destination);
+          osc.start(); osc.stop(t + dur);
+        } catch (e) {}
+      }
+      const SFX = {
+        blip: () => tone(520, "square", 0.05),
+        confirm: () => { tone(587, "square", 0.07); setTimeout(() => tone(880, "square", 0.14), 70); },
+        coin: () => { tone(988, "square", 0.06); setTimeout(() => tone(1318, "square", 0.22), 65); },
+        powerup: () => [330, 392, 659, 523, 587, 784].forEach((n, i) => setTimeout(() => tone(n, "square", 0.09), i * 75))
+      };
+
+      let toastTimer = null;
+      function showToast(msg) {
+        $("toast-text").textContent = msg;
+        $("toast").classList.remove("hidden");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => $("toast").classList.add("hidden"), 2400);
+      }
+
+      /* CRT & SFX */
+      if (!sfxOn) { $("sfx-label").textContent = "OFF"; $("sfx-label").className = "off"; }
+      if (localStorage.getItem("crtOff") === "true") {
+        $("crt-screen").classList.add("crt-off");
+        $("crt-label").textContent = "OFF"; $("crt-label").className = "off";
+      }
+      $("btn-crt").addEventListener("click", () => {
+        const off = $("crt-screen").classList.toggle("crt-off");
+        localStorage.setItem("crtOff", off);
+        $("crt-label").textContent = off ? "OFF" : "ON";
+        $("crt-label").className = off ? "off" : "";
+        off ? SFX.blip() : SFX.confirm();
+        showToast(off ? "MODE PIKSEL BERSIH (CRT OFF)" : "SCANLINE CRT AKTIF");
+      });
+      $("btn-sfx").addEventListener("click", () => {
+        sfxOn = !sfxOn;
+        localStorage.setItem("sfxOn", sfxOn);
+        $("sfx-label").textContent = sfxOn ? "ON" : "OFF";
+        $("sfx-label").className = sfxOn ? "" : "off";
+        if (sfxOn) { SFX.coin(); showToast("AUDIO 16-BIT: ON"); }
+      });
+
+      /* Buka/tutup semua + sound klik judul */
+      const panels = document.querySelectorAll("details.theory");
+      panels.forEach((d) => d.querySelector("summary").addEventListener("click", () => SFX.blip()));
+      $("btn-open-all").addEventListener("click", () => { panels.forEach((d) => (d.open = true)); SFX.confirm(); });
+      $("btn-close-all").addEventListener("click", () => { panels.forEach((d) => (d.open = false)); SFX.blip(); });
+
+      /* Daftar isi: buka bagian yang dituju */
+      document.querySelectorAll(".toc a").forEach((a) => {
+        a.addEventListener("click", () => {
+          const target = document.querySelector(a.getAttribute("href"));
+          if (target && target.tagName === "DETAILS") target.open = true;
+          SFX.blip();
+        });
+      });
+
+      /* Kalkulator mini */
+      function kelasHarvard(t) {
+        return t > 30000 ? "O" : t >= 10000 ? "B" : t >= 7500 ? "A" :
+               t >= 6000 ? "F" : t >= 5200 ? "G" : t >= 3700 ? "K" : "M";
+      }
+      $("c-btn").addEventListener("click", () => {
+        const t = parseFloat($("c-suhu").value), r = parseFloat($("c-rad").value);
+        const out = $("c-out");
+        if (!(t > 0) || !(r >= 0)) { out.textContent = "Masukkan suhu > 0 dan radius >= 0."; return; }
+        const lam = 2897771.955 / t;
+        const lum = r * r * Math.pow(t / 5772, 4);
+        out.innerHTML =
+          "Kelas Harvard: " + kelasHarvard(t) + "<br>" +
+          "Puncak Wien: " + lam.toFixed(1) + " nm<br>" +
+          "Luminositas: " + lum.toPrecision(4) + " L&#9737;<br>" +
+          "Magnitudo bolometrik: " + (lum > 0 ? (4.74 - 2.5 * Math.log10(lum)).toFixed(2) : "-");
+        SFX.coin();
+      });
+
+      /* Navigasi */
+      document.querySelectorAll(".btn, .toggle").forEach((el) => el.addEventListener("mouseenter", () => SFX.blip()));
+      [$("btn-back"), $("btn-menu")].forEach((b) => {
+        if (!b) return;
+        b.addEventListener("click", function (e) {
+          e.preventDefault(); const tujuan = this.href; SFX.blip();
+          setTimeout(() => { window.location.href = tujuan; }, 150);
+        });
+      });
+      const play = $("btn-play");
+      if (play) play.addEventListener("click", function (e) {
+        e.preventDefault(); const tujuan = this.href; SFX.powerup();
+        setTimeout(() => { window.location.href = tujuan; }, 480);
+      });
+    })();
+  </script>
+</body>
+</html>

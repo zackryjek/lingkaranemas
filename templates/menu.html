@@ -1,0 +1,704 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Stellar Temperature Classifier (A07) - Menu Awal</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Silkscreen:wght@400;700&family=VT323&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/menu.css') }}">
+  <style>
+    /* ===== FLOWCHART STANDAR (SESUAI ALUR APP.PY) ===== */
+    #flowchart .modal-box {
+      width: min(740px, 95vw);
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 16px;
+    }
+
+    .fc-legend {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+      margin: 8px 0 14px;
+      padding: 8px;
+      background: #0b0e1c;
+      border: 2px solid #3a4b8c;
+      font-family: 'Silkscreen', monospace;
+      font-size: 11px;
+      color: #cbd2e0;
+    }
+
+    .fc-leg-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .fc-dot {
+      display: inline-block;
+      width: 12px;
+      height: 12px;
+      border: 2px solid #000;
+    }
+
+    .fc-chart {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 6px 4px 12px;
+    }
+
+    .fc-arrow {
+      font-family: 'Press Start 2P', monospace;
+      font-size: 11px;
+      color: #ffcd75;
+      line-height: 1.1;
+      margin: 4px 0;
+      text-align: center;
+    }
+
+    .fc-arrow small {
+      display: block;
+      font-family: 'Silkscreen', monospace;
+      font-size: 10px;
+      color: #9be0ff;
+      margin-bottom: 2px;
+    }
+
+    /* 1. TERMINATOR (Start / End) -> Kapsul */
+    .fc-terminator {
+      background: #38b764;
+      color: #0b0e1c;
+      border: 3px solid #000;
+      border-radius: 999px;
+      box-shadow: inset -3px -3px 0 #257a43, inset 3px 3px 0 #6be396, 4px 4px 0 #000;
+      padding: 9px 24px;
+      font-family: 'Press Start 2P', monospace;
+      font-size: 10px;
+      text-align: center;
+    }
+
+    .fc-terminator.is-end {
+      background: #b13e53;
+      color: #f4f4f4;
+      box-shadow: inset -3px -3px 0 #732332, inset 3px 3px 0 #d96479, 4px 4px 0 #000;
+    }
+
+    /* 2. PROCESS -> Persegi Panjang */
+    .fc-process {
+      width: min(440px, 92%);
+      background: #29366f;
+      color: #f4f4f4;
+      border: 3px solid #000;
+      box-shadow: inset -3px -3px 0 #161d40, inset 3px 3px 0 #4d62bd, 4px 4px 0 #000;
+      padding: 10px 14px;
+      text-align: center;
+      font-family: 'Silkscreen', monospace;
+      font-size: 12px;
+    }
+
+    .fc-process strong {
+      display: block;
+      color: #ffcd75;
+      font-size: 12px;
+      margin-bottom: 3px;
+    }
+
+    .fc-process small {
+      display: block;
+      font-family: 'VT323', monospace;
+      font-size: 17px;
+      color: #d6dff5;
+      line-height: 1.2;
+    }
+
+    /* 3. INPUT / OUTPUT -> Jajar Genjang */
+    .fc-io {
+      width: min(430px, 88%);
+      background: #1c5d7a;
+      color: #f4f4f4;
+      border: 3px solid #000;
+      box-shadow: inset -3px -3px 0 #10384a, inset 3px 3px 0 #399bc7, 4px 4px 0 #000;
+      padding: 10px 18px;
+      transform: skewX(-14deg);
+      text-align: center;
+      font-family: 'Silkscreen', monospace;
+      font-size: 12px;
+    }
+
+    .fc-io > div {
+      transform: skewX(14deg);
+    }
+
+    .fc-io strong {
+      display: block;
+      color: #9be0ff;
+      margin-bottom: 3px;
+    }
+
+    .fc-io small {
+      display: block;
+      font-family: 'VT323', monospace;
+      font-size: 17px;
+      color: #eef8ff;
+      line-height: 1.2;
+    }
+
+    /* 4. DECISION -> Belah Ketupat SVG */
+    .fc-decision-wrap {
+      position: relative;
+      width: 260px;
+      height: 118px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .fc-decision-wrap svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      filter: drop-shadow(4px 4px 0 #000);
+    }
+
+    .fc-decision-text {
+      position: relative;
+      z-index: 2;
+      text-align: center;
+      font-family: 'Silkscreen', monospace;
+      font-size: 11px;
+      font-weight: 700;
+      color: #141013;
+      line-height: 1.25;
+      padding: 0 34px;
+    }
+
+    /* Grid Percabangan Decision */
+    .fc-branch {
+      width: 100%;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin: 4px 0;
+      align-items: start;
+    }
+
+    .fc-branch-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .fc-tag-no, .fc-tag-yes {
+      border: 2px solid #000;
+      font-family: 'Press Start 2P', monospace;
+      font-size: 8px;
+      padding: 3px 7px;
+      margin-bottom: 4px;
+    }
+
+    .fc-tag-no { background: #b13e53; color: #fff; }
+    .fc-tag-yes { background: #38b764; color: #0b0e1c; }
+
+    .fc-branch .fc-process,
+    .fc-branch .fc-io {
+      width: 96%;
+    }
+
+    /* Grid Proses Paralel */
+    .fc-parallel {
+      width: 100%;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin: 2px 0;
+    }
+
+    .fc-parallel .fc-process {
+      width: 100%;
+      height: 100%;
+    }
+
+    @media (max-width: 600px) {
+      .fc-branch, .fc-parallel { grid-template-columns: 1fr; }
+      .fc-io { width: 92%; transform: skewX(-8deg); }
+      .fc-io > div { transform: skewX(8deg); }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="starfield" aria-hidden="true"></canvas>
+  <div class="crt-overlay" aria-hidden="true"></div>
+
+  <!-- LAYAR MENU AWAL -->
+  <div class="start-overlay">
+    <div class="rpg-window start-box arcade-box">
+      <span class="arcade-corner-b l"></span><span class="arcade-corner-b r"></span>
+
+      <div class="score-bar" aria-hidden="true">
+        <div><span class="s-label">1UP</span><span class="s-val">000000</span></div>
+        <div class="s-mid"><span class="s-label">HI-SCORE</span><span class="s-val">O B A F G K M</span></div>
+        <div class="s-right"><span class="s-label">LEVEL</span><span class="s-val">A07</span></div>
+      </div>
+
+      <div class="sprite-row" aria-hidden="true">
+        <canvas id="sp-planet" class="sp-planet" width="64" height="64"></canvas>
+        <canvas id="sp-sun" class="sp-sun" width="114" height="114"></canvas>
+        <canvas id="sp-ring" class="sp-ring" width="80" height="80"></canvas>
+      </div>
+
+      <p class="start-badge">16-BIT ASTROPHYSICS SYSTEM</p>
+      <h1 class="start-title arcade-title">
+        <span class="t1">STELLAR</span>
+        <span class="t2">CLASSIFIER</span>
+      </h1>
+      <p class="start-sub">Klasifikasi Temperatur &amp; Fase Evolusi Bintang</p>
+
+      <div class="spectrum" aria-hidden="true">
+        <span style="background:#41a6f6">O</span>
+        <span style="background:#9be0ff">B</span>
+        <span style="background:#f4f4f4">A</span>
+        <span style="background:#fff0a8">F</span>
+        <span style="background:#ffcd75">G</span>
+        <span style="background:#ef7d57">K</span>
+        <span style="background:#b13e53;color:#fff">M</span>
+      </div>
+
+      <p class="press-start">- PRESS START -</p>
+
+      <div class="start-menu-btns">
+        <a href="{{ url_for('index') }}" class="btn start-btn"><span class="cursor">&#9654;</span>&#9654; PLAY</a>
+        <a href="{{ url_for('teori') }}" class="btn btn-secondary start-btn"><span class="cursor">&#9654;</span>&#9776; TEORI</a>
+        <a href="{{ url_for('about') }}" class="btn btn-secondary start-btn"><span class="cursor">&#9654;</span>&#9733; ABOUT US</a>
+        <a href="#flowchart" class="btn btn-secondary start-btn"><span class="cursor">&#9654;</span>&#9635; FLOWCHART</a>
+      </div>
+
+      <p class="menu-hint">
+        <kbd>&#9650;</kbd><kbd>&#9660;</kbd> PILIH &nbsp; <kbd>ENTER</kbd> OK &nbsp; <kbd>ESC</kbd> TUTUP
+      </p>
+      <p class="credit-line">CREDIT 01 &nbsp;&bull;&nbsp; 1 PLAYER</p>
+    </div>
+  </div>
+
+  <!-- MARQUEE BAWAH LAYAR -->
+  <div class="marquee" aria-hidden="true">
+    <div class="marquee-track">
+      SELAMAT DATANG DI STELLAR CLASSIFIER A07 &#9733; <b>HUKUM WIEN</b> + <b>KLASIFIKASI HARVARD</b> + <b>RANDOM FOREST</b> &#9733;
+      MASUKKAN SUHU BINTANG DAN LIHAT KELAS SPEKTRALNYA &#9733; BUKA MENU <b>TEORI</b> UNTUK BELAJAR FISIKA BINTANG &#9733;
+      FISIKA UPI &#9733; TIM LINGKARAN EMAS &#9733; DATASET: HYG v4.2 &#9733;
+    </div>
+  </div>
+
+  <!-- POP-UP FLOWCHART STANDAR (SESUAI APP.PY) -->
+  <div id="flowchart" class="modal-target">
+    <div class="rpg-dark modal-box">
+      <div class="modal-header">
+        <h3 style="color:var(--yellow)">FLOWCHART PROGRAM (APP.PY)</h3>
+        <a href="#" class="btn btn-secondary btn-sm">X</a>
+      </div>
+
+      <div class="fc-legend" aria-label="Keterangan bentuk simbol">
+        <span class="fc-leg-item"><i class="fc-dot" style="background:#38b764;border-radius:99px"></i> Terminator</span>
+        <span class="fc-leg-item"><i class="fc-dot" style="background:#1c5d7a;transform:skewX(-14deg)"></i> Input/Output</span>
+        <span class="fc-leg-item"><i class="fc-dot" style="background:#29366f"></i> Proses</span>
+        <span class="fc-leg-item"><i class="fc-dot" style="background:#ffcd75;transform:rotate(45deg)"></i> Keputusan</span>
+      </div>
+
+      <div class="fc-chart">
+        <!-- 1. START -->
+        <div class="fc-terminator">MULAI (START SERVER)</div>
+        <div class="fc-arrow">&#9660;</div>
+
+        <!-- 2. INISIALISASI & TRAINING -->
+        <div class="fc-process">
+          <strong>LOAD DATA &amp; LATIH MODEL</strong>
+          <small>Baca <code>Stars.csv</code> &rarr; Latih 2 <code>RandomForestClassifier</code> (kelas spektral &amp; tipe evolusi) + hitung akurasi split 80:20</small>
+        </div>
+        <div class="fc-arrow"><small>User buka /scanner (PLAY)</small>&#9660;</div>
+
+        <!-- 3. INPUT USER -->
+        <div class="fc-io">
+          <div>
+            <strong>INPUT PARAMETER BINTANG</strong>
+            <small>Kirim JSON ke <code>POST /api/klasifikasi</code>: Suhu (T), Luminositas (L), Radius (R), Magnitudo (A_M)</small>
+          </div>
+        </div>
+        <div class="fc-arrow">&#9660;</div>
+
+        <!-- 4. VALIDASI SUHU -->
+        <div class="fc-decision-wrap">
+          <svg viewBox="0 0 260 118" aria-hidden="true">
+            <polygon points="130,4 254,59 130,114 6,59" fill="#ffcd75" stroke="#000" stroke-width="4"/>
+          </svg>
+          <div class="fc-decision-text">Suhu (T) angka &amp; &gt; 0 K?</div>
+        </div>
+
+        <div class="fc-branch">
+          <div class="fc-branch-col">
+            <span class="fc-tag-no">TIDAK</span>
+            <div class="fc-io" style="background:#732332">
+              <div>
+                <strong>OUTPUT ERROR (HTTP 400)</strong>
+                <small>Balas JSON <code>error</code>, user ulangi input</small>
+              </div>
+            </div>
+          </div>
+
+          <div class="fc-branch-col">
+            <span class="fc-tag-yes">YA</span>
+            <div class="fc-decision-wrap" style="width:230px;height:106px">
+              <svg viewBox="0 0 260 118" aria-hidden="true">
+                <polygon points="130,4 254,59 130,114 6,59" fill="#ffcd75" stroke="#000" stroke-width="4"/>
+              </svg>
+              <div class="fc-decision-text">L, R, atau A_M kosong?</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 5. DEFAULT SURYA -->
+        <div class="fc-branch">
+          <div class="fc-branch-col">
+            <span class="fc-tag-yes">YA (KOSONG)</span>
+            <div class="fc-process">
+              <strong>ISI DEFAULT SURYA</strong>
+              <small>Pakai nilai Matahari: L = 1.0, R = 1.0, A_M = 4.83</small>
+            </div>
+          </div>
+          <div class="fc-branch-col">
+            <span class="fc-tag-no">TIDAK (DIISI)</span>
+            <div class="fc-process">
+              <strong>KONVERSI KE FLOAT</strong>
+              <small>Pakai nilai L, R, A_M input user</small>
+            </div>
+          </div>
+        </div>
+        <div class="fc-arrow">&#9660;</div>
+
+        <!-- 6. PROSES PARALEL: FISIKA & ML -->
+        <div class="fc-parallel">
+          <div class="fc-process">
+            <strong>HITUNG FISIKA TEORETIS</strong>
+            <small>Hukum Wien: &lambda;<sub>max</sub> = 2.897.771,955 / T (nm) &amp; batas Kelas Harvard (O, B, A, F, G, K, M)</small>
+          </div>
+          <div class="fc-process">
+            <strong>PREDIKSI RANDOM FOREST</strong>
+            <small>Prediksi <code>ml_kelas</code>, keyakinan <code>predict_proba (%)</code>, &amp; fase evolusi (6 tipe)</small>
+          </div>
+        </div>
+        <div class="fc-arrow">&#9660;</div>
+
+        <!-- 7. COCOKKAN TEORI VS ML -->
+        <div class="fc-decision-wrap">
+          <svg viewBox="0 0 260 118" aria-hidden="true">
+            <polygon points="130,4 254,59 130,114 6,59" fill="#ffcd75" stroke="#000" stroke-width="4"/>
+          </svg>
+          <div class="fc-decision-text">kelas_teori == ml_kelas?</div>
+        </div>
+
+        <div class="fc-branch">
+          <div class="fc-branch-col">
+            <span class="fc-tag-yes">YA (COCOK)</span>
+            <div class="fc-process">
+              <strong>STATUS: SEPAKAT</strong>
+              <small>Hitungan Harvard &amp; Random Forest sama</small>
+            </div>
+          </div>
+          <div class="fc-branch-col">
+            <span class="fc-tag-no">TIDAK</span>
+            <div class="fc-process">
+              <strong>STATUS: BERBEDA</strong>
+              <small>Tampilkan catatan cek label dataset / nilai L, R, A_M</small>
+            </div>
+          </div>
+        </div>
+        <div class="fc-arrow">&#9660;</div>
+
+        <!-- 8. OUTPUT -->
+        <div class="fc-io">
+          <div>
+            <strong>OUTPUT HASIL SCANNER</strong>
+            <small>Render sprite bintang, &lambda;<sub>max</sub>, grafik, &amp; tabel roster di <code>index.html</code> (atau baca <code>/teori</code> &amp; <code>/about</code>)</small>
+          </div>
+        </div>
+        <div class="fc-arrow">&#9660;</div>
+
+        <!-- 9. END -->
+        <div class="fc-terminator is-end">SELESAI (END)</div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+      const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+      /* ===== AUDIO 8-BIT ===== */
+      let audioCtx = null;
+      function tone(freq, type, dur, vol, slideTo) {
+        if (localStorage.getItem("sfxOn") === "false") return;
+        try {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          audioCtx = audioCtx || new AC();
+          if (audioCtx.state === "suspended") audioCtx.resume();
+          const t = audioCtx.currentTime;
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = type || "square";
+          osc.frequency.setValueAtTime(freq, t);
+          if (slideTo) osc.frequency.exponentialRampToValueAtTime(slideTo, t + dur);
+          gain.gain.setValueAtTime(vol || 0.06, t);
+          gain.gain.exponentialRampToValueAtTime(0.001, t + dur);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start();
+          osc.stop(t + dur);
+        } catch (e) {}
+      }
+      const SFX = {
+        blip: () => tone(520, "square", 0.05),
+        confirm: () => {
+          tone(587, "square", 0.07);
+          setTimeout(() => tone(880, "square", 0.14), 70);
+        },
+        powerup: () =>
+          [330, 392, 659, 523, 587, 784].forEach((n, i) =>
+            setTimeout(() => tone(n, "square", 0.09), i * 75)
+          )
+      };
+
+      /* ===== LATAR BINTANG BERGERAK (warna mengikuti kelas spektral) ===== */
+      const sf = document.getElementById("starfield");
+      const sx = sf.getContext("2d");
+      const WARNA = ["#41a6f6", "#9be0ff", "#f4f4f4", "#fff0a8", "#ffcd75", "#ef7d57", "#b13e53"];
+      let stars = [], shoot = null, frame = 0;
+
+      function buatBintang() {
+        sf.width = Math.ceil(window.innerWidth / 4);   // resolusi rendah = piksel besar
+        sf.height = Math.ceil(window.innerHeight / 4);
+        const n = Math.max(40, Math.floor((sf.width * sf.height) / 220));
+        stars = [];
+        for (let i = 0; i < n; i++) {
+          const layer = Math.random() < 0.6 ? 1 : Math.random() < 0.7 ? 2 : 3;
+          stars.push({
+            x: Math.random() * sf.width,
+            y: Math.random() * sf.height,
+            v: layer * 0.12,
+            s: layer === 3 ? 2 : 1,
+            c: WARNA[Math.floor(Math.random() * WARNA.length)],
+            p: Math.floor(Math.random() * 40)
+          });
+        }
+      }
+
+      function gambarBintang() {
+        sx.fillStyle = "#0b0d1a";
+        sx.fillRect(0, 0, sf.width, sf.height);
+        stars.forEach((s) => {
+          if (((frame + s.p) % 40) < 33 || s.s === 1) {
+            sx.fillStyle = s.c;
+            sx.fillRect(Math.floor(s.x), Math.floor(s.y), s.s, s.s);
+          }
+        });
+        if (shoot) {
+          for (let k = 0; k < 7; k++) {
+            sx.fillStyle = k === 0 ? "#ffffff" : "rgba(155,224,255," + (1 - k / 7) + ")";
+            sx.fillRect(Math.floor(shoot.x - k * 1.5), Math.floor(shoot.y - k * 0.75), 2, 1);
+          }
+        }
+      }
+
+      function langkah() {
+        frame++;
+        stars.forEach((s) => {
+          s.y += s.v;
+          s.x -= s.v * 0.4;
+          if (s.y > sf.height) { s.y = 0; s.x = Math.random() * sf.width; }
+          if (s.x < 0) s.x = sf.width;
+        });
+        if (shoot) {
+          shoot.x += 3; shoot.y += 1.5;
+          if (shoot.x > sf.width + 10 || shoot.y > sf.height + 10) shoot = null;
+        } else if (Math.random() < 0.004) {
+          shoot = { x: Math.random() * sf.width * 0.6, y: Math.random() * sf.height * 0.4 };
+        }
+      }
+
+      let lastT = 0;
+      function loop(t) {
+        if (t - lastT > 66) {          // ~15 fps agar terasa retro
+          lastT = t;
+          langkah();
+          gambarBintang();
+        }
+        requestAnimationFrame(loop);
+      }
+
+      buatBintang();
+      gambarBintang();
+      if (!reduceMotion) requestAnimationFrame(loop);
+      window.addEventListener("resize", () => { buatBintang(); gambarBintang(); });
+
+      /* ===== SPRITE PIXEL (digambar per kotak + outline hitam) ===== */
+      function hexRgb(h) { const n = parseInt(h.slice(1), 16); return [n >> 16 & 255, n >> 8 & 255, n & 255]; }
+      function mix(h, target, a) {
+        return "rgb(" + hexRgb(h).map((v) => Math.round(v + (target - v) * a)).join(",") + ")";
+      }
+      function lukis(id, G, S, fn) {
+        const cv = document.getElementById(id);
+        if (!cv) return;
+        cv.width = cv.height = G * S;
+        const x = cv.getContext("2d");
+        x.imageSmoothingEnabled = false;
+        const sel = {};
+        for (let j = 0; j < G; j++) for (let i = 0; i < G; i++) {
+          const c = fn(i, j);
+          if (c) sel[i + "," + j] = c;
+        }
+        for (let j = 0; j < G; j++) for (let i = 0; i < G; i++) {
+          if (sel[i + "," + j]) continue;
+          if (sel[(i + 1) + "," + j] || sel[(i - 1) + "," + j] || sel[i + "," + (j + 1)] || sel[i + "," + (j - 1)]) {
+            x.fillStyle = "#000"; x.fillRect(i * S, j * S, S, S);
+          }
+        }
+        Object.keys(sel).forEach((k) => {
+          const p = k.split(",");
+          x.fillStyle = sel[k];
+          x.fillRect(p[0] * S, p[1] * S, S, S);
+        });
+      }
+
+      // Planet berbatu (oranye) dengan kawah
+      (function () {
+        const base = "#ef7d57", G = 16, c = 7.5;
+        const kawah = { "5,5": 1, "6,5": 1, "9,8": 1, "10,8": 1, "9,9": 1, "4,10": 1, "5,10": 1 };
+        lukis("sp-planet", G, 4, (i, j) => {
+          const dx = i - c, dy = j - c;
+          if (dx * dx + dy * dy > 31) return null;
+          if (kawah[i + "," + j]) return mix(base, 0, 0.45);
+          const d = dx + dy;
+          return d < -3 ? mix(base, 255, 0.5) : d > 3 ? mix(base, 0, 0.35) : base;
+        });
+      })();
+
+      // Matahari/bintang dengan sinar
+      (function () {
+        const base = "#ffcd75", G = 19, c = 9;
+        lukis("sp-sun", G, 6, (i, j) => {
+          const dx = i - c, dy = j - c, ax = Math.abs(dx), ay = Math.abs(dy);
+          if (dx * dx + dy * dy <= 18) {
+            const d = dx + dy;
+            return d < -2 ? mix(base, 255, 0.55) : d > 3 ? mix(base, 0, 0.35) : base;
+          }
+          if ((ax === 0 && ay <= 8) || (ay === 0 && ax <= 8) || (ax <= 1 && ay <= 6) ||
+              (ay <= 1 && ax <= 6) || (ax === ay && ax >= 4 && ax <= 6)) return mix(base, 255, 0.25);
+          return null;
+        });
+      })();
+
+      // Planet bercincin (biru) bergaris
+      (function () {
+        const G = 20, c = 9.5;
+        lukis("sp-ring", G, 4, (i, j) => {
+          const dx = i - c, dy = j - c;
+          const badan = dx * dx + dy * dy <= 20;
+          const e = (dx * dx) / 81 + (dy * dy) / 6.25;
+          const cincin = e <= 1 && e >= 0.45;
+          if (cincin && (dy >= 0 || !badan)) return "#9be0ff";
+          if (badan) {
+            const d = dx + dy;
+            const warna = j % 4 < 2 ? "#41a6f6" : "#2f7fc4";
+            return d < -2 ? mix(warna, 255, 0.4) : d > 3 ? mix(warna, 0, 0.35) : warna;
+          }
+          return null;
+        });
+      })();
+
+      /* ===== SUARA & NAVIGASI TOMBOL ===== */
+      document.querySelectorAll(".btn").forEach((btn) => {
+        btn.addEventListener("mouseenter", () => SFX.blip());
+      });
+
+      // 1. Tombol PLAY (/scanner) -> bunyi powerup lalu pindah halaman
+      const btnScanner = document.querySelector('a[href*="scanner"]');
+      if (btnScanner) {
+        btnScanner.addEventListener("click", function (e) {
+          e.preventDefault();
+          const tujuan = this.href;
+          SFX.powerup();
+          setTimeout(() => { window.location.href = tujuan; }, 480);
+        });
+      }
+
+      // 2. Tombol TEORI (/teori) -> bunyi confirm lalu pindah halaman
+      const btnTeori = document.querySelector('a[href*="teori"]');
+      if (btnTeori) {
+        btnTeori.addEventListener("click", function (e) {
+          e.preventDefault();
+          const tujuan = this.href;
+          SFX.confirm();
+          setTimeout(() => { window.location.href = tujuan; }, 220);
+        });
+      }
+
+      // 3. Tombol ABOUT US (/about) -> bunyi confirm lalu pindah halaman
+      const btnAbout = document.querySelector('a[href*="about"]');
+      if (btnAbout) {
+        btnAbout.addEventListener("click", function (e) {
+          e.preventDefault();
+          const tujuan = this.href;
+          SFX.confirm();
+          setTimeout(() => { window.location.href = tujuan; }, 220);
+        });
+      }
+
+      // 4. Tombol FLOWCHART -> bunyi confirm
+      document.querySelectorAll('a[href="#flowchart"]').forEach((btn) => {
+        btn.addEventListener("click", () => SFX.confirm());
+      });
+
+      // 5. Tombol tutup (X) -> bunyi blip
+      document.querySelectorAll('a[href="#"]').forEach((btn) => {
+        btn.addEventListener("click", () => SFX.blip());
+      });
+
+      /* ===== KURSOR MENU & KEYBOARD (panah atas/bawah, Enter, Esc) ===== */
+      const items = Array.prototype.slice.call(document.querySelectorAll(".start-btn"));
+      let idx = 0;
+      function pilih(i, bunyi) {
+        idx = (i + items.length) % items.length;
+        items.forEach((el, n) => el.classList.toggle("is-selected", n === idx));
+        items[idx].focus({ preventScroll: true });
+        if (bunyi) SFX.blip();
+      }
+      items.forEach((el, n) => {
+        el.addEventListener("mouseenter", () => pilih(n, false));
+        el.addEventListener("focus", () => {
+          idx = n;
+          items.forEach((o, m) => o.classList.toggle("is-selected", m === n));
+        });
+      });
+
+      document.addEventListener("keydown", (e) => {
+        const modalBuka = window.location.hash === "#flowchart";
+        if (e.key === "Escape" && modalBuka) {
+          SFX.blip();
+          window.location.hash = "";
+          return;
+        }
+        if (modalBuka) return;
+        if (e.key === "ArrowDown" || e.key === "s" || e.key === "S") { e.preventDefault(); pilih(idx + 1, true); }
+        else if (e.key === "ArrowUp" || e.key === "w" || e.key === "W") { e.preventDefault(); pilih(idx - 1, true); }
+        // Enter memakai perilaku bawaan tautan yang sedang fokus
+      });
+
+      pilih(0, false);
+    })();
+  </script>
+</body>
+</html>

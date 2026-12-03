@@ -1,0 +1,962 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>About Us - Stellar Temperature Classifier (A07)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Silkscreen:wght@400;700&family=VT323&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/about-dialog.css') }}">
+  <style>
+    /* GRID KARAKTER PIXEL TIM PENGEMBANG */
+    .dev-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 16px;
+      margin-top: 14px;
+    }
+
+    .dev-card {
+      background: #14182e;
+      border: 4px solid #000;
+      box-shadow: inset -4px -4px 0 #0b0e1c, inset 4px 4px 0 #2b355e, 4px 4px 0 #000;
+      padding: 14px 10px;
+      text-align: center;
+      cursor: pointer;
+      user-select: none;
+      position: relative;
+      transition: transform 0.2s steps(3), box-shadow 0.2s ease, border-color 0.2s ease, background-color 0.2s ease;
+    }
+
+    .dev-card:hover, .dev-card:focus-visible {
+      border-color: var(--accent, #ffcd75);
+      background: #1e2547;
+      transform: translateY(-4px);
+      box-shadow:
+        inset -4px -4px 0 #10152b,
+        inset 4px 4px 0 #485999,
+        0 8px 0 #000;
+    }
+
+    .sprite-stage {
+      width: 112px;
+      height: 136px;
+      margin: 0 auto 10px;
+      background: #0b0e1c;
+      border: 3px solid #000;
+      box-shadow: inset 3px 3px 0 #05070f;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .dev-canvas {
+      width: 96px;
+      height: 120px;
+      image-rendering: pixelated;
+    }
+
+    .dev-card:hover .dev-canvas {
+      animation: sprite-hop 0.45s steps(2) infinite;
+    }
+
+    @keyframes sprite-hop {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-4px); }
+    }
+
+    .dev-badge {
+      display: inline-block;
+      font-family: 'Press Start 2P', monospace;
+      font-size: 9px;
+      padding: 4px 7px;
+      margin-bottom: 8px;
+      background: #000;
+      color: var(--accent, #ffcd75);
+      border: 2px solid var(--accent, #ffcd75);
+    }
+
+    .dev-name {
+      font-family: 'Silkscreen', monospace;
+      font-weight: 700;
+      font-size: 14px;
+      color: #f4f4f4;
+      margin: 4px 0 0;
+      line-height: 1.3;
+    }
+
+    .dev-nick {
+      font-family: 'VT323', monospace;
+      font-size: 18px;
+      color: var(--accent, #ef7d57);
+      margin-bottom: 2px;
+    }
+
+    .dev-nim {
+      font-family: 'Press Start 2P', monospace;
+      font-size: 10px;
+      color: #9be0ff;
+      margin: 6px 0;
+    }
+
+    .dev-origin {
+      font-family: 'VT323', monospace;
+      font-size: 18px;
+      color: #ffcd75;
+      letter-spacing: 0.5px;
+    }
+
+    .dev-outfit {
+      font-family: 'VT323', monospace;
+      font-size: 16px;
+      color: #a9b4d9;
+      margin-top: 4px;
+      line-height: 1.2;
+    }
+
+    .dev-talk {
+      margin-top: 8px;
+      font-family: 'Silkscreen', monospace;
+      font-size: 10px;
+      color: #38b764;
+      animation: blink 1s steps(1) infinite;
+    }
+
+    .zoom-hint {
+      font-family: 'Silkscreen', monospace;
+      font-size: 11px;
+      color: #9be0ff;
+      margin-bottom: 6px;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .dev-talk, .dev-card:hover .dev-canvas { animation: none; }
+    }
+  </style>
+</head>
+<body>
+  <div id="crt-screen" class="crt-overlay" aria-hidden="true"></div>
+  <div id="toast" class="toast hidden" role="status"><span id="toast-text"></span></div>
+
+  <div class="container">
+    <header class="hud">
+      <div class="header-left">
+        <a href="{{ url_for('menu_awal') }}" class="btn btn-secondary" id="btn-back" title="Kembali ke Menu Utama">&#8592;</a>
+        <div>
+          <h1>ABOUT US</h1>
+          <p><strong>Stellar Temperature Classifier (A07)</strong> &mdash; Fisika UPI</p>
+        </div>
+      </div>
+      <div class="hud-right">
+        <button type="button" class="toggle" id="btn-crt">CRT: <span id="crt-label">ON</span></button>
+        <button type="button" class="toggle" id="btn-sfx">SFX: <span id="sfx-label">ON</span></button>
+      </div>
+    </header>
+
+    <p class="section-tag">// INFORMASI SISTEM</p>
+
+    <div class="rpg-cream control-box" style="margin-bottom: 20px;">
+      <h3>TENTANG APLIKASI</h3>
+      <p style="line-height: 1.6; margin-bottom: 14px;">
+        <strong>Stellar Temperature Classifier (A07)</strong> adalah aplikasi web klasifikasi kelas spektral dan fase evolusi bintang berdasarkan <strong>Hukum Pergeseran Wien</strong>, <strong>Klasifikasi Harvard</strong>, dan <strong>Random Forest</strong>.
+      </p>
+      <ul class="retro-list">
+        <li><strong>Program Studi:</strong> Fisika &mdash; Universitas Pendidikan Indonesia (UPI)</li>
+        <li><strong>Dataset:</strong> HYG Database v4.2 / Stars.csv</li>
+      </ul>
+    </div>
+
+    <div class="rpg-window table-panel" style="margin-bottom: 20px;">
+      <h3 style="color:var(--yellow);border-color:#000">TIM PENGEMBANG (LINGKARAN EMAS)</h3>
+      <div style="padding: 16px;">
+        <p class="zoom-hint">&#9733; Klik kartu karakter untuk membuka dialog 16-bit tiap anggota:</p>
+
+        <div class="dev-grid">
+          <!-- 1. ZACKRY -->
+          <div class="dev-card" data-member="0" style="--accent:#ffcd75" tabindex="0" role="button" aria-label="Ngobrol dengan Zackry">
+            <span class="dev-badge">PLAYER 01</span>
+            <div class="sprite-stage"><canvas id="sprite-zackry" class="dev-canvas" width="96" height="120"></canvas></div>
+            <div class="dev-name">Muhammad Zackry Hauzan</div>
+            <div class="dev-nick">&ldquo;Zackry&rdquo; &bull; Seni Sunda</div>
+            <div class="dev-nim">NIM: 2601899</div>
+            <div class="dev-origin">&#9873; Asal: Sukabumi</div>
+            <div class="dev-outfit">Iket Sunda, Kemeja Navy &amp; Suling</div>
+            <div class="dev-talk">&#9654; TEKAN UNTUK NGOBROL</div>
+          </div>
+
+          <!-- 2. RAFFA -->
+          <div class="dev-card" data-member="1" style="--accent:#41a6f6" tabindex="0" role="button" aria-label="Ngobrol dengan Raffa">
+            <span class="dev-badge">PLAYER 02</span>
+            <div class="sprite-stage"><canvas id="sprite-raffa" class="dev-canvas" width="96" height="120"></canvas></div>
+            <div class="dev-name">Raffa Ahmad Alvaro</div>
+            <div class="dev-nick">&ldquo;Raffa&rdquo; &bull; Pemalas Santai</div>
+            <div class="dev-nim">NIM: 2601773</div>
+            <div class="dev-origin">&#9873; Asal: Cianjur</div>
+            <div class="dev-outfit">Kemeja Krem &amp; Mode Hemat Energi</div>
+            <div class="dev-talk">&#9654; TEKAN UNTUK NGOBROL</div>
+          </div>
+
+          <!-- 3. RAIN -->
+          <div class="dev-card" data-member="2" style="--accent:#ef7d57" tabindex="0" role="button" aria-label="Ngobrol dengan Rain">
+            <span class="dev-badge">PLAYER 03</span>
+            <div class="sprite-stage"><canvas id="sprite-rain" class="dev-canvas" width="96" height="120"></canvas></div>
+            <div class="dev-name">Rain Marcel Abhivanza</div>
+            <div class="dev-nick">&ldquo;Rain&rdquo; &bull; Suka Rokok</div>
+            <div class="dev-nim">NIM: 2608105</div>
+            <div class="dev-origin">&#9873; Asal: Cianjur</div>
+            <div class="dev-outfit">Kemeja Biru Muda &amp; Sebats Santai</div>
+            <div class="dev-talk">&#9654; TEKAN UNTUK NGOBROL</div>
+          </div>
+
+          <!-- 4. MUGNI (JASMI) -->
+          <div class="dev-card" data-member="3" style="--accent:#b13e53" tabindex="0" role="button" aria-label="Ngobrol dengan Jasmi">
+            <span class="dev-badge">PLAYER 04</span>
+            <div class="sprite-stage"><canvas id="sprite-mugni" class="dev-canvas" width="96" height="120"></canvas></div>
+            <div class="dev-name">Mugni Hikamul Zazmi</div>
+            <div class="dev-nick">&ldquo;Jasmi&rdquo; &bull; Rebel Seniman</div>
+            <div class="dev-nim">NIM: 2602146</div>
+            <div class="dev-origin">&#9873; Asal: Cianjur</div>
+            <div class="dev-outfit">Kemeja Kotak-kotak &amp; Kuas Cat</div>
+            <div class="dev-talk">&#9654; TEKAN UNTUK NGOBROL</div>
+          </div>
+        </div>
+
+        <div class="btn-group" style="margin-top: 22px;">
+          <a href="{{ url_for('index') }}" class="btn" id="btn-play">&#9654; MULAI SCAN BINTANG</a>
+          <a href="{{ url_for('menu_awal') }}" class="btn btn-secondary" id="btn-menu">&#8592; KEMBALI KE MENU</a>
+        </div>
+      </div>
+    </div>
+
+    <p class="footer-note">STELLAR CLASSIFIER A07 &copy; 1994-2026 &mdash; FISIKA UPI</p>
+  </div>
+
+  <!-- ===== LAYAR DIALOG 16-BIT RPG ===== -->
+  <div id="rpg-dlg" class="rpg-dlg" role="dialog" aria-modal="true" aria-label="Dialog anggota tim" aria-hidden="true">
+    <canvas id="dlg-stars" class="dlg-stars" aria-hidden="true"></canvas>
+
+    <div class="dlg-shell">
+      <!-- Bar Atas Arcade -->
+      <div class="dlg-topbar">
+        <div class="dlg-title-pill">
+          <span class="dlg-led"></span>
+          <span id="dlg-slot">PLAYER 01 / 04</span>
+        </div>
+        <div class="dlg-nav">
+          <button type="button" class="dlg-btn" id="dlg-prev" aria-label="Anggota sebelumnya">&#9664; PREV</button>
+          <button type="button" class="dlg-btn" id="dlg-next-m" aria-label="Anggota berikutnya">NEXT &#9654;</button>
+          <button type="button" class="dlg-btn dlg-btn-close" id="dlg-close" aria-label="Tutup">ESC [X]</button>
+        </div>
+      </div>
+
+      <!-- Konten Utama: Status & Sprite di Kiri, Dialog & Pilihan di Kanan -->
+      <div class="dlg-main">
+        <!-- Kartu Karakter -->
+        <div class="dlg-char-panel">
+          <div class="dlg-class-tag" id="dlg-archetype">BARAYA SUNDA</div>
+          <div class="dlg-stage">
+            <canvas id="dlg-canvas" width="288" height="360"></canvas>
+            <div class="dlg-fx" id="dlg-fx" aria-hidden="true"></div>
+          </div>
+          <div class="dlg-stats">
+            <div class="dlg-stat-row"><span>NIM</span><strong id="dlg-nim">2601899</strong></div>
+            <div class="dlg-stat-row"><span>ASAL</span><strong id="dlg-asal">Sukabumi</strong></div>
+            <div class="dlg-stat-row"><span>VIBE</span><strong id="dlg-vibe">Kesenian Sunda</strong></div>
+            <div class="dlg-bar-wrap">
+              <div class="dlg-bar-label"><span>ENERGY</span><span id="dlg-en-val">95%</span></div>
+              <div class="dlg-bar"><div class="dlg-bar-fill" id="dlg-en-bar" style="width:95%"></div></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Kotak Dialog + Pilihan Pertanyaan -->
+        <div class="dlg-right">
+          <div class="dlg-box" id="dlg-box">
+            <div class="dlg-speaker" id="dlg-name">Zackry</div>
+            <div class="dlg-fullname" id="dlg-fullname">Muhammad Zackry Hauzan</div>
+            <div class="dlg-text" id="dlg-text"></div>
+            <span class="dlg-arrow" id="dlg-arrow">&#9660;</span>
+          </div>
+
+          <div class="dlg-choices-wrap">
+            <div class="dlg-choices-head">&#9733; PILIH TOPIK OBROLAN:</div>
+            <div class="dlg-choices" id="dlg-choices"></div>
+          </div>
+
+          <div class="dlg-keys" aria-hidden="true">
+            <span><kbd>1</kbd><kbd>2</kbd><kbd>3</kbd> TANYA</span>
+            <span><kbd>&#9650;</kbd><kbd>&#9660;</kbd> PILIH</span>
+            <span><kbd>&#9664;</kbd><kbd>&#9654;</kbd> GANTI PLAYER</span>
+            <span><kbd>ESC</kbd> KELUAR</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+      const $ = (id) => document.getElementById(id);
+      let audioCtx = null;
+      let sfxOn = localStorage.getItem("sfxOn") !== "false";
+
+      /* ===== AUDIO 8-BIT ===== */
+      function tone(freq, type, dur, vol, slideTo) {
+        if (!sfxOn) return;
+        try {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          audioCtx = audioCtx || new AC();
+          if (audioCtx.state === "suspended") audioCtx.resume();
+          const t = audioCtx.currentTime;
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = type || "square";
+          osc.frequency.setValueAtTime(freq, t);
+          if (slideTo) osc.frequency.exponentialRampToValueAtTime(slideTo, t + dur);
+          gain.gain.setValueAtTime(vol || 0.06, t);
+          gain.gain.exponentialRampToValueAtTime(0.001, t + dur);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start();
+          osc.stop(t + dur);
+        } catch (e) {}
+      }
+
+      const SFX = {
+        blip: () => tone(520, "square", 0.05),
+        type: () => tone(740, "square", 0.02, 0.02),
+        confirm: () => {
+          tone(587, "square", 0.07);
+          setTimeout(() => tone(880, "square", 0.14), 70);
+        },
+        coin: () => {
+          tone(988, "square", 0.06);
+          setTimeout(() => tone(1318, "square", 0.22), 65);
+        },
+        sunda: () => {
+          // Tangga nada pentatonik pelog/salendro singkat ala suling
+          [523, 587, 784, 880, 1046].forEach((n, i) =>
+            setTimeout(() => tone(n, "triangle", 0.11, 0.07), i * 75)
+          );
+        },
+        lazy: () => {
+          tone(360, "triangle", 0.16, 0.06, 220);
+        },
+        smoke: () => {
+          tone(440, "sawtooth", 0.08, 0.04, 620);
+        },
+        rebel: () => {
+          [330, 494, 659, 988].forEach((n, i) =>
+            setTimeout(() => tone(n, "sawtooth", 0.08, 0.05), i * 55)
+          );
+        },
+        powerup: () =>
+          [330, 392, 659, 523, 587, 784].forEach((n, i) =>
+            setTimeout(() => tone(n, "square", 0.09), i * 75)
+          )
+      };
+
+      let toastTimer = null;
+      function showToast(msg) {
+        $("toast-text").textContent = msg;
+        $("toast").classList.remove("hidden");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => $("toast").classList.add("hidden"), 2500);
+      }
+
+      /* =====================================================================
+         GENERATOR KARAKTER PIXEL (grid 24 x 30) DENGAN PROPS KHAS TIAP MEMBER
+         ===================================================================== */
+      const GW = 24, GH = 30;
+      const K = {
+        line: "#090a14", skin: "#e0a97a", skinS: "#bf8559",
+        hair: "#181822", hairH: "#3d4060", eye: "#111118",
+        white: "#f4f4f4", whiteS: "#cbd2e0", mouth: "#9e5347",
+        pants: "#15161f", pantsH: "#262836", shoe: "#0d0d14",
+        silver: "#b9c0cc", hole: "#2a1c1a"
+      };
+
+      const CFG = {
+        // 1. ZACKRY: Kemeja navy, iket kepala Sunda (totopong), pegang suling bambu
+        zackry: {
+          hair: "fluffy", shirt: "#1f2c52", shirtS: "#141d3a", shirtH: "#2d3d70", collar: "#2d3d70",
+          sleeve: "long", iket: true, suling: true, lanyard: true, eyeY: 12, mouth: "smile"
+        },
+        // 2. RAFFA: Kemeja krem santai, mata setengah merem ngantuk, tangan di saku
+        raffa: {
+          hair: "sidesweep", shirt: "#d9c9ad", shirtS: "#b5a283", shirtH: "#e6d9c0", collar: "#efe4cd",
+          sleeve: "short", sleepy: true, pocket: true, wide: true, closed: true, mouth: "yawn"
+        },
+        // 3. RAIN: Kemeja biru muda terbuka, memegang rokok menyala dengan asap
+        rain: {
+          hair: "fringe", shirt: "#9fc3e8", shirtS: "#7ea4cc", shirtH: "#b6d3f0", collar: "#b6d3f0", cuff: "#d8e8f7",
+          sleeve: "rolled", smoke: true, broad: true, open: true, wrist: "#8a5a3a", mouth: "smirk"
+        },
+        // 4. JASMI (MUGNI): Rambut gondrong/bergelombang rebel, kemeja kotak-kotak terbuka, pegang kuas cat
+        mugni: {
+          hair: "wavy", shirt: "#dccfb6", shirtS: "#b9a98c", shirtH: "#e9dfca", collar: "#f0e8d4", check: "#c6b697",
+          sleeve: "short", brush: true, open: true, wrist: "#b13e53", watch: true, mouth: "smirk"
+        }
+      };
+
+      function renderChar(canvas, cfg, S) {
+        if (!canvas) return;
+        const g = [];
+        for (let y = 0; y < GH; y++) g.push(new Array(GW).fill(null));
+        const px = (x, y, c) => { if (x >= 0 && x < GW && y >= 0 && y < GH) g[y][x] = c; };
+        const rect = (x0, y0, x1, y1, c) => {
+          for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) px(x, y, c);
+        };
+        const b = cfg.broad ? 1 : 0;
+        const hx0 = 7 - b, hx1 = 16 + b;
+        const L = 2 - b, rx = 20 + b;
+
+        /* --- Kaki & sepatu --- */
+        if (cfg.wide) {
+          rect(6, 27, 17, 29, K.pants);
+          rect(11, 28, 12, 29, null);
+          rect(6, 29, 10, 29, K.shoe); rect(13, 29, 17, 29, K.shoe);
+          px(8, 28, K.pantsH); px(15, 28, K.pantsH);
+        } else {
+          rect(7 - b, 27, 11, 29, K.pants); rect(12, 27, 16 + b, 29, K.pants);
+          rect(6 - b, 29, 11, 29, K.shoe); rect(12, 29, 17 + b, 29, K.shoe);
+          px(9, 28, K.pantsH); px(14, 28, K.pantsH);
+        }
+
+        /* --- Badan --- */
+        rect(4 - b, 19, 19 + b, 26, cfg.shirt);
+        rect(4 - b, 19, 19 + b, 19, cfg.shirtH);
+        rect(18 + b, 20, 19 + b, 26, cfg.shirtS);
+        rect(4 - b, 26, 19 + b, 26, cfg.shirtS);
+
+        /* --- Lengan kanan --- */
+        const endShirt = cfg.sleeve === "short" ? 22 : cfg.sleeve === "rolled" ? 23 : 25;
+        if (cfg.pocket) {
+          rect(rx, 20, rx + 1, 23, cfg.shirt); rect(rx + 1, 20, rx + 1, 23, cfg.shirtS);
+        } else {
+          rect(rx, 20, rx + 1, endShirt, cfg.shirt);
+          rect(rx + 1, 20, rx + 1, endShirt, cfg.shirtS);
+          if (endShirt < 25) {
+            rect(rx, endShirt + 1, rx + 1, 25, K.skin);
+            rect(rx + 1, endShirt + 1, rx + 1, 25, K.skinS);
+          }
+          if (cfg.sleeve === "rolled") rect(rx, endShirt, rx + 1, endShirt, cfg.cuff);
+          rect(rx, 26, rx + 1, 27, K.skin);
+          if (cfg.watch) { rect(rx, 24, rx + 1, 24, K.silver); px(rx, 25, K.silver); }
+        }
+
+        /* --- Lengan kiri khusus sesuai karakter --- */
+        if (cfg.pocket) {
+          // Raffa: kedua tangan masuk saku celana (santai/pemalas)
+          rect(L, 20, L + 1, 23, cfg.shirt);
+          rect(L, 24, L + 1, 25, K.skinS);
+        } else if (cfg.suling) {
+          // Zackry: memegang suling bambu Sunda
+          rect(L, 19, L + 1, 23, cfg.shirt);
+          rect(L + 1, 21, L + 3, 22, K.skin);
+          // Batang suling diagonal
+          px(4, 21, "#d9a441"); px(5, 20, "#f2c96b"); px(6, 19, "#d9a441");
+          px(7, 18, "#f2c96b"); px(8, 17, "#d9a441"); px(9, 16, "#8a5a19");
+          px(6, 20, "#5c3a0e"); px(8, 18, "#5c3a0e"); // lubang nada suling
+        } else if (cfg.smoke) {
+          // Rain: tangan kiri terangkat memegang rokok + asap
+          rect(L, 19, L + 2, 22, cfg.shirt);
+          rect(L, 18, L + 2, 18, cfg.cuff);
+          rect(L, 15, L + 2, 17, K.skin);
+          if (cfg.wrist) rect(L, 17, L + 2, 17, cfg.wrist);
+          rect(L, 13, L + 2, 14, K.skin);
+          // Batang rokok putih + filter cokelat + bara merah
+          px(L, 12, "#c98a4b");
+          px(L - 1, 12, "#f4f4f4");
+          px(L - 2, 12, "#f4f4f4");
+          px(L - 3, 12, "#ff4d2e"); // bara rokok
+          px(L - 3, 11, "#ffcd75"); // kilau bara
+          // Kepulan asap piksel
+          px(L - 3, 9, "#cbd2e0");
+          px(L - 4, 7, "#9ba4b8");
+          px(L - 3, 5, "#cbd2e0");
+        } else if (cfg.brush) {
+          // Jasmi: tangan kiri mengacungkan kuas cat seniman
+          rect(L, 19, L + 2, 22, cfg.shirt);
+          rect(L, 15, L + 2, 18, K.skin);
+          if (cfg.wrist) rect(L, 17, L + 2, 17, cfg.wrist);
+          rect(L, 13, L + 2, 14, K.skin);
+          // Gagang kuas kayu + ferul perak + ujung bulu merah/kuning
+          rect(L + 1, 9, L + 1, 15, "#8a5a3a");
+          px(L + 1, 8, K.silver);
+          rect(L, 6, L + 2, 7, "#b13e53");
+          px(L + 1, 5, "#ffcd75");
+          // Percikan cat kecil di udara
+          px(L - 1, 7, "#41a6f6");
+          px(L + 3, 6, "#38b764");
+        }
+
+        /* --- Leher --- */
+        rect(10, 17, 13, 19, K.skinS);
+
+        /* --- Kepala --- */
+        rect(hx0, 7, hx1, 16, K.skin);
+        px(hx0, 7, null); px(hx1, 7, null);
+        px(hx0, 16, null); px(hx1, 16, null);
+        if (!cfg.broad) { px(hx0 + 1, 16, null); px(hx1 - 1, 16, null); }
+        rect(hx1, 9, hx1, 15, K.skinS);
+        rect(hx0 + 2, 16, hx1 - 2, 16, K.skinS);
+        if (!cfg.smoke && !cfg.brush) rect(hx0 - 1, 11, hx0 - 1, 12, K.skin);
+        rect(hx1 + 1, 11, hx1 + 1, 12, K.skinS);
+
+        /* --- Rambut / Iket Sunda --- */
+        const H = K.hair, HH = K.hairH;
+        if (cfg.iket) {
+          // Zackry: Iket Sunda (Totopong batik biru-emas) di atas kepala
+          rect(7, 3, 16, 6, "#162040");
+          rect(8, 2, 15, 2, "#1f2e59");
+          rect(6, 5, 17, 6, "#ffcd75"); // ikatan motif emas
+          px(8, 5, "#162040"); px(11, 5, "#162040"); px(14, 5, "#162040");
+          px(16, 4, "#ffcd75"); px(17, 3, "#ffcd75"); // simpul iket di samping
+          rect(6, 7, 7, 9, H); rect(16, 7, 17, 9, H); // jambang rambut
+        } else if (cfg.hair === "wavy") {
+          rect(8, 3, 15, 3, H); rect(6, 4, 17, 6, H);
+          px(5, 7, H); px(18, 6, H);
+          rect(6, 7, 9, 9, H); rect(14, 7, 17, 9, H);
+          rect(10, 7, 13, 7, H); px(10, 8, H); px(13, 8, H);
+          rect(6, 10, 8, 12, H); rect(15, 10, 17, 12, H);
+          [[9,4],[12,3],[15,5],[8,6],[13,6],[7,8],[16,8],[11,5]].forEach((p) => px(p[0], p[1], HH));
+        } else if (cfg.hair === "fringe") {
+          rect(8, 3, 15, 3, H); rect(6, 4, 17, 4, H);
+          rect(5, 5, 18, 8, H);
+          px(8, 8, K.skin); px(11, 8, K.skin); px(12, 8, K.skin); px(15, 8, K.skin);
+          px(5, 9, H); px(5, 10, H); px(18, 9, H); px(18, 10, H);
+          [[9,4],[13,4],[7,6],[15,6],[11,5],[10,7]].forEach((p) => px(p[0], p[1], HH));
+        } else {
+          rect(9, 3, 15, 3, H); rect(6, 4, 17, 7, H);
+          rect(6, 8, 8, 8, H); rect(12, 8, 16, 8, H); rect(14, 9, 16, 9, H);
+          px(6, 9, H); px(6, 10, H); px(17, 9, H); px(17, 10, H);
+          [[10,4],[13,5],[8,5],[15,6],[12,7],[16,8]].forEach((p) => px(p[0], p[1], HH));
+        }
+
+        /* --- Wajah --- */
+        const ex1 = hx0 + 2, ex2 = hx1 - 3, ey = cfg.eyeY || 11;
+        rect(ex1 - 1, ey - 2, ex1 + 1, ey - 2, H);
+        rect(ex2 - 1, ey - 2, ex2 + 1, ey - 2, H);
+        if (cfg.sleepy) {
+          // Raffa: mata setengah terpejam santai
+          rect(ex1, ey, ex1 + 1, ey, K.skinS);
+          rect(ex2, ey, ex2 + 1, ey, K.skinS);
+          rect(ex1, ey + 1, ex1 + 1, ey + 1, K.eye);
+          rect(ex2, ey + 1, ex2 + 1, ey + 1, K.eye);
+        } else {
+          rect(ex1, ey, ex1 + 1, ey + 1, K.eye);
+          rect(ex2, ey, ex2 + 1, ey + 1, K.eye);
+          if (!cfg.eyeY) { px(ex1, ey, K.white); px(ex2, ey, K.white); }
+        }
+        px(12, 13, K.skinS);
+        if (cfg.mouth === "smile") {
+          rect(10, 14, 13, 14, K.mouth); px(9, 13, K.mouth); px(14, 13, K.mouth);
+        } else if (cfg.mouth === "smirk") {
+          rect(11, 14, 13, 14, K.mouth); px(14, 13, K.mouth);
+        } else if (cfg.mouth === "yawn") {
+          rect(11, 14, 12, 15, K.hole);
+        } else {
+          rect(11, 14, 12, 14, K.mouth);
+        }
+
+        /* --- Detail kemeja --- */
+        if (cfg.open) {
+          rect(10, 19, 13, 26, K.white);
+          rect(10, 19, 10, 26, K.whiteS);
+          rect(11, 19, 12, 20, K.skinS);
+          px(9, 19, cfg.collar); px(9, 20, cfg.collar); px(14, 19, cfg.collar); px(14, 20, cfg.collar);
+        } else if (cfg.closed) {
+          rect(9, 19, 10, 20, cfg.collar); rect(13, 19, 14, 20, cfg.collar);
+          rect(11, 19, 12, 19, K.skinS);
+          rect(11, 20, 12, 26, cfg.shirtH);
+          px(11, 22, "#9a8c72"); px(11, 24, "#9a8c72"); px(11, 26, "#9a8c72");
+          rect(14, 21, 17, 21, cfg.shirtS); rect(14, 22, 17, 23, "#cdbd9f");
+        } else {
+          rect(9, 19, 10, 20, cfg.collar); rect(13, 19, 14, 20, cfg.collar);
+          rect(11, 19, 12, 20, K.skinS);
+        }
+        if (cfg.lanyard) {
+          const lan = "#3f64b5";
+          px(10, 19, lan); px(10, 20, lan); px(11, 21, lan); px(11, 22, lan);
+          px(13, 19, lan); px(13, 20, lan); px(12, 21, lan); px(12, 22, lan);
+          rect(11, 23, 12, 25, K.white); px(11, 23, lan); px(12, 23, lan);
+        }
+        if (cfg.check) {
+          for (let y = 20; y <= 25; y++) for (let x = 0; x < GW; x++) {
+            if (g[y][x] === cfg.shirt && x % 2 === 0 && y % 2 === 0) g[y][x] = cfg.check;
+          }
+        }
+
+        /* --- Outline hitam & render ke canvas --- */
+        const out = [];
+        for (let y = 0; y < GH; y++) for (let x = 0; x < GW; x++) {
+          if (g[y][x]) continue;
+          if ((y > 0 && g[y - 1][x]) || (y < GH - 1 && g[y + 1][x]) ||
+              (x > 0 && g[y][x - 1]) || (x < GW - 1 && g[y][x + 1])) out.push([x, y]);
+        }
+        canvas.width = GW * S; canvas.height = GH * S;
+        const ctx = canvas.getContext("2d");
+        ctx.imageSmoothingEnabled = false;
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        ctx.fillStyle = K.line;
+        out.forEach((p) => ctx.fillRect(p[0] * S, p[1] * S, S, S));
+        for (let y = 0; y < GH; y++) for (let x = 0; x < GW; x++) {
+          if (g[y][x]) { ctx.fillStyle = g[y][x]; ctx.fillRect(x * S, y * S, S, S); }
+        }
+      }
+
+      /* =====================================================================
+         DATA KARAKTERISTIK & DIALOG UNIK TIAP ANGGOTA
+         ===================================================================== */
+      const MEMBERS = [
+        {
+          panggil: "Zackry",
+          nama: "Muhammad Zackry Hauzan",
+          nim: "2601899",
+          asal: "Sukabumi",
+          archetype: "SENIMAN SUNDA",
+          vibe: "Kesenian Sunda",
+          accent: "#ffcd75",
+          energy: 95,
+          fx: "♪ ♫",
+          sfx: () => SFX.sunda(),
+          cfg: CFG.zackry,
+          sapa: "Sampurasun! Aku Zackry ti Sukabumi. Ngoding web fisika sambil ngadengekeun suling jeung calung teh nikmat pisan!",
+          pilihan: [
+            {
+              teks: "Apa hubungan kesenian Sunda sama proyek ini?",
+              jawab: "Irama nada calung jeung gelombangnya mirip prinsip resonansi fisika! Makanya tampilan aplikasi A07 ini dibikin berkarakter, teu kaku."
+            },
+            {
+              teks: "Kenapa pilih tampilan retro 16-bit?",
+              jawab: "Biar kerasa kayak game klasik era 90-an. Ngebaca data ribuan bintang HYG jadi asyik kayak lagi main RPG."
+            },
+            {
+              teks: "Salam buat yang lagi nyoba scanner?",
+              jawab: "Wilujeng nyobian! Masukkeun suhu bintangna di menu PLAY, tingali kelas spektral O nepi ka M-na!"
+            }
+          ]
+        },
+        {
+          panggil: "Raffa",
+          nama: "Raffa Ahmad Alvaro",
+          nim: "2601773",
+          asal: "Cianjur",
+          archetype: "CHILL SLACKER",
+          vibe: "Pemalas Santai",
+          accent: "#41a6f6",
+          energy: 35,
+          fx: "Zzz...",
+          sfx: () => SFX.lazy(),
+          cfg: CFG.raffa,
+          sapa: "Hoaaam... halo. Aku Raffa dari Cianjur. Nanya yang singkat-singkat aja ya, lagi mode hemat energi...",
+          pilihan: [
+            {
+              teks: "Kok kelihatannya santai banget?",
+              jawab: "Prinsip fisika: benda cenderung mempertahankan keadaan diamnya (Hukum I Newton). Kalau bisa dikerjain sambil rebahan, kenapa harus panik?"
+            },
+            {
+              teks: "Terus bagianmu di proyek A07 beres nggak?",
+              jawab: "Beres dong... pelan-pelan tapi kelar. Yang penting model Random Forest jalan dan nggak error pas presentasi."
+            },
+            {
+              teks: "Tips kalau input parameter bintang ribet?",
+              jawab: "Isi aja suhunya doang. Luminositas, radius, sama magnitudo udah dibikin otomatis pakai nilai standar Matahari. Praktis, nggak capek ngetik."
+            }
+          ]
+        },
+        {
+          panggil: "Rain",
+          nama: "Rain Marcel Abhivanza",
+          nim: "2608105",
+          asal: "Cianjur",
+          archetype: "MIDNIGHT SMOKER",
+          vibe: "Suka Rokok & Kopi",
+          accent: "#ef7d57",
+          energy: 78,
+          fx: "~~ ~",
+          sfx: () => SFX.smoke(),
+          cfg: CFG.rain,
+          sapa: "Yo, aku Rain dari Cianjur. Bentar, tarik napas dulu... baru kelar ngecek dataset HYG v4.2 semalaman.",
+          pilihan: [
+            {
+              teks: "Lagi mikirin apa sambil sebats?",
+              jawab: "Mikirin bintang kelas O yang suhunya di atas 30.000 Kelvin. Panasnya jauh lebih ekstrem daripada bara di ujung rokok ini."
+            },
+            {
+              teks: "Apa yang paling seru dari proyek A07?",
+              jawab: "Pas ngadu perhitungan teori Hukum Wien sama tebakan Random Forest. Kadang akur, kadang beda tipis—di situ serunya diskusi."
+            },
+            {
+              teks: "Pesan buat pengunjung web ini?",
+              jawab: "Santai aja eksplor fitur scanner-nya. Kalau pusing baca rumus, buka tab TEORI sambil ngopi."
+            }
+          ]
+        },
+        {
+          panggil: "Jasmi",
+          nama: "Mugni Hikamul Zazmi",
+          nim: "2602146",
+          asal: "Cianjur",
+          archetype: "REBEL ARTIST",
+          vibe: "Rebel Seniman",
+          accent: "#b13e53",
+          energy: 100,
+          fx: "✦ ✎",
+          sfx: () => SFX.rebel(),
+          cfg: CFG.mugni,
+          sapa: "Yo! Panggil aja Jasmi. Buatku, spektrum cahaya bintang itu bukan sekadar angka—itu palet warna raksasa di kanvas alam semesta!",
+          pilihan: [
+            {
+              teks: "Kenapa gayamu beda sendiri di tim?",
+              jawab: "Aturan desain standar itu membosankan! Sains dan seni harus tabrakan biar lahir visual yang berani dan punya jiwa."
+            },
+            {
+              teks: "Warna bintang favoritmu kelas apa?",
+              jawab: "Kelas O biru elektrik (#41a6f6) sama kelas M merah tua (#b13e53). Kontrasnya tajam, kayak sapuan cat di kanvas gelap."
+            },
+            {
+              teks: "Apa pesan rebel-mu buat anak Fisika?",
+              jawab: "Jangan cuma hafal rumus! Visualisasikan, bongkar polanya, dan bikin karya yang orang lain langsung inget."
+            }
+          ]
+        }
+      ];
+
+      // Render 4 sprite kartu utama
+      renderChar($("sprite-zackry"), CFG.zackry, 4);
+      renderChar($("sprite-raffa"), CFG.raffa, 4);
+      renderChar($("sprite-rain"), CFG.rain, 4);
+      renderChar($("sprite-mugni"), CFG.mugni, 4);
+
+      /* =====================================================================
+         LATAR BINTANG MINI UNTUK MODAL DIALOG
+         ===================================================================== */
+      const dlgStars = $("dlg-stars");
+      const sCtx = dlgStars.getContext("2d");
+      const PALET_BINTANG = ["#41a6f6", "#9be0ff", "#f4f4f4", "#fff0a8", "#ffcd75", "#ef7d57", "#b13e53"];
+      let miniStars = [], starLoop = null;
+
+      function initDlgStars() {
+        dlgStars.width = Math.ceil(window.innerWidth / 4);
+        dlgStars.height = Math.ceil(window.innerHeight / 4);
+        miniStars = [];
+        for (let i = 0; i < 70; i++) {
+          miniStars.push({
+            x: Math.random() * dlgStars.width,
+            y: Math.random() * dlgStars.height,
+            s: Math.random() < 0.25 ? 2 : 1,
+            c: PALET_BINTANG[i % PALET_BINTANG.length],
+            p: Math.floor(Math.random() * 30)
+          });
+        }
+      }
+
+      let tick = 0;
+      function drawDlgStars() {
+        tick++;
+        sCtx.fillStyle = "#0b0d1a";
+        sCtx.fillRect(0, 0, dlgStars.width, dlgStars.height);
+        miniStars.forEach((st) => {
+          if ((tick + st.p) % 28 < 22) {
+            sCtx.fillStyle = st.c;
+            sCtx.fillRect(Math.floor(st.x), Math.floor(st.y), st.s, st.s);
+          }
+        });
+      }
+
+      /* =====================================================================
+         LOGIKA DIALOG 16-BIT RPG
+         ===================================================================== */
+      const dlg = $("rpg-dlg");
+      let cur = 0, opener = null, typeTimer = null, typing = false;
+
+      function typeText(text) {
+        clearInterval(typeTimer);
+        const el = $("dlg-text");
+        el.textContent = "";
+        $("dlg-arrow").style.visibility = "hidden";
+        typing = true;
+        let i = 0;
+        typeTimer = setInterval(() => {
+          if (i >= text.length) { finishTyping(text); return; }
+          el.textContent += text.charAt(i);
+          if (i % 3 === 0) SFX.type();
+          i++;
+        }, 20);
+        el._full = text;
+      }
+
+      function finishTyping(text) {
+        clearInterval(typeTimer);
+        typing = false;
+        const el = $("dlg-text");
+        el.textContent = text || el._full || "";
+        $("dlg-arrow").style.visibility = "visible";
+      }
+
+      function showMember(i) {
+        cur = (i + MEMBERS.length) % MEMBERS.length;
+        const m = MEMBERS[cur];
+
+        dlg.style.setProperty("--char-accent", m.accent);
+        renderChar($("dlg-canvas"), m.cfg, 12);
+
+        $("dlg-slot").textContent = "PLAYER 0" + (cur + 1) + " / 0" + MEMBERS.length;
+        $("dlg-archetype").textContent = m.archetype;
+        $("dlg-name").textContent = m.panggil;
+        $("dlg-fullname").textContent = m.nama;
+        $("dlg-nim").textContent = m.nim;
+        $("dlg-asal").textContent = m.asal;
+        $("dlg-vibe").textContent = m.vibe;
+        $("dlg-en-val").textContent = m.energy + "%";
+        $("dlg-en-bar").style.width = m.energy + "%";
+        $("dlg-fx").textContent = m.fx;
+
+        const wrap = $("dlg-choices");
+        wrap.innerHTML = "";
+        m.pilihan.forEach((p, n) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "dlg-choice";
+          btn.innerHTML = '<span class="dlg-num">' + (n + 1) + '</span><span class="dlg-q"></span>';
+          btn.querySelector(".dlg-q").textContent = p.teks;
+          btn.addEventListener("mouseenter", () => btn.focus());
+          btn.addEventListener("focus", () => {
+            wrap.querySelectorAll(".dlg-choice").forEach((c) => c.classList.remove("sel"));
+            btn.classList.add("sel");
+            SFX.blip();
+          });
+          btn.addEventListener("click", () => {
+            btn.classList.add("asked");
+            SFX.coin();
+            typeText(p.jawab);
+          });
+          wrap.appendChild(btn);
+        });
+
+        m.sfx();
+        typeText(m.sapa);
+      }
+
+      function openDlg(i, from) {
+        opener = from || null;
+        initDlgStars();
+        drawDlgStars();
+        clearInterval(starLoop);
+        starLoop = setInterval(drawDlgStars, 90);
+        showMember(i);
+        dlg.classList.add("is-open");
+        dlg.setAttribute("aria-hidden", "false");
+        setTimeout(() => {
+          const first = document.querySelector(".dlg-choice");
+          if (first) first.focus();
+        }, 120);
+      }
+
+      function closeDlg() {
+        clearInterval(typeTimer);
+        clearInterval(starLoop);
+        dlg.classList.remove("is-open");
+        dlg.setAttribute("aria-hidden", "true");
+        SFX.blip();
+        if (opener) opener.focus();
+      }
+
+      $("dlg-close").addEventListener("click", closeDlg);
+      $("dlg-prev").addEventListener("click", () => showMember(cur - 1));
+      $("dlg-next-m").addEventListener("click", () => showMember(cur + 1));
+      $("dlg-box").addEventListener("click", () => { if (typing) finishTyping(); });
+
+      document.addEventListener("keydown", (e) => {
+        if (!dlg.classList.contains("is-open")) return;
+        const choices = Array.prototype.slice.call(document.querySelectorAll(".dlg-choice"));
+        const idx = choices.indexOf(document.activeElement);
+        if (e.key === "Escape") { e.preventDefault(); closeDlg(); }
+        else if (e.key === "ArrowRight") { e.preventDefault(); showMember(cur + 1); }
+        else if (e.key === "ArrowLeft") { e.preventDefault(); showMember(cur - 1); }
+        else if (e.key === "ArrowDown") { e.preventDefault(); choices[(idx + 1 + choices.length) % choices.length].focus(); }
+        else if (e.key === "ArrowUp") { e.preventDefault(); choices[(idx - 1 + choices.length) % choices.length].focus(); }
+        else if (e.key >= "1" && e.key <= "3") {
+          const target = choices[Number(e.key) - 1];
+          if (target) { target.focus(); target.click(); }
+        } else if ((e.key === " " || e.key === "Enter") && idx === -1) {
+          e.preventDefault();
+          if (typing) finishTyping();
+        }
+      });
+
+      /* ===== EVENT KARTU ANGGOTA ===== */
+      document.querySelectorAll(".dev-card").forEach((card) => {
+        card.addEventListener("mouseenter", () => SFX.blip());
+        const buka = () => openDlg(Number(card.getAttribute("data-member")), card);
+        card.addEventListener("click", buka);
+        card.addEventListener("keydown", (e) => {
+          if (e.key === "Enter" || e.key === " ") { e.preventDefault(); buka(); }
+        });
+      });
+
+      /* ===== TOGGLE CRT & SFX ===== */
+      if (!sfxOn) {
+        $("sfx-label").textContent = "OFF";
+        $("sfx-label").className = "off";
+      }
+      if (localStorage.getItem("crtOff") === "true") {
+        $("crt-screen").classList.add("crt-off");
+        $("crt-label").textContent = "OFF";
+        $("crt-label").className = "off";
+      }
+
+      $("btn-crt").addEventListener("click", () => {
+        const off = $("crt-screen").classList.toggle("crt-off");
+        localStorage.setItem("crtOff", off);
+        $("crt-label").textContent = off ? "OFF" : "ON";
+        $("crt-label").className = off ? "off" : "";
+        off ? SFX.blip() : SFX.confirm();
+        showToast(off ? "MODE PIKSEL BERSIH (CRT OFF)" : "SCANLINE CRT AKTIF");
+      });
+
+      $("btn-sfx").addEventListener("click", () => {
+        sfxOn = !sfxOn;
+        localStorage.setItem("sfxOn", sfxOn);
+        $("sfx-label").textContent = sfxOn ? "ON" : "OFF";
+        $("sfx-label").className = sfxOn ? "" : "off";
+        if (sfxOn) {
+          SFX.coin();
+          showToast("AUDIO 16-BIT: ON");
+        }
+      });
+
+      /* ===== NAVIGASI TOMBOL ===== */
+      document.querySelectorAll(".btn, .toggle").forEach((el) => {
+        el.addEventListener("mouseenter", () => SFX.blip());
+      });
+
+      [$("btn-back"), $("btn-menu")].forEach((btn) => {
+        if (!btn) return;
+        btn.addEventListener("click", function (e) {
+          e.preventDefault();
+          const tujuan = this.href;
+          SFX.blip();
+          setTimeout(() => { window.location.href = tujuan; }, 150);
+        });
+      });
+
+      const btnPlay = $("btn-play");
+      if (btnPlay) {
+        btnPlay.addEventListener("click", function (e) {
+          e.preventDefault();
+          const tujuan = this.href;
+          SFX.powerup();
+          setTimeout(() => { window.location.href = tujuan; }, 480);
+        });
+      }
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Stellar Temperature Classifier (A07) - 16-Bit Edition</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Silkscreen:wght@400;700&family=VT323&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <div id="crt-screen" class="crt-overlay" aria-hidden="true"></div>
+    <div id="toast" class="toast hidden" role="status"><span id="toast-text"></span></div>
+
+    <div class="container">
+        <header class="hud">
+            <div class="header-left">
+                <div class="hud-col-left">
+                    <a href="{{ url_for('menu_awal') }}" class="toggle arrow-back-btn" id="btn-back-menu" title="Kembali ke Menu Awal">&#9664;</a>
+                    <span class="hud-lvl px-title">AKURASI {{ akurasi }}%</span>
+                </div>
+                <div>
+                    <h1>STELLAR CLASSIFIER</h1>
+                    <p>Hukum Wien + Klasifikasi Harvard + Random Forest &mdash; model terlatih dari <strong>{{ dataset|length }}</strong> bintang</p>
+                </div>
+            </div>
+            <div class="hud-right">
+                <span class="badge" id="status-badge">&#9679; JS BELUM AKTIF</span>
+                <button type="button" class="toggle" id="btn-crt">CRT: <span id="crt-label">ON</span></button>
+                <button type="button" class="toggle" id="btn-sfx">SFX: <span id="sfx-label">ON</span></button>
+            </div>
+        </header>
+
+        <p class="section-tag">// HASIL SCAN</p>
+        <div class="cards-grid">
+            <div class="card">
+                <span class="card-label">TEORI HARVARD</span>
+                <div class="card-value" id="res-kelas-teori">-</div>
+                <span class="card-sub" id="res-suhu-info">Menunggu input suhu...</span>
+            </div>
+            <div class="card card-ml">
+                <span class="card-label">PREDIKSI AI (RANDOM FOREST)</span>
+                <div class="card-value" id="res-ml-kelas">-</div>
+                <span class="card-sub" id="res-ml-conf">Keyakinan model: -</span>
+                <div class="conf-bar-bg"><div class="conf-bar-fill" id="conf-bar"></div></div>
+            </div>
+            <div class="card">
+                <span class="card-label">FASE EVOLUSI (AI)</span>
+                <div class="card-value card-value-sm" id="res-ml-fase">-</div>
+                <span class="card-sub">Berdasarkan T, L, R, A_M</span>
+            </div>
+            <div class="card">
+                <span class="card-label">PUNCAK RADIASI</span>
+                <div class="card-value"><span id="res-lambda">-</span> <small>nm</small></div>
+                <span class="card-sub">Hukum Pergeseran Wien</span>
+            </div>
+        </div>
+
+        <div class="main-panel">
+            <div class="rpg-cream control-box">
+                <h3>INPUT PARAMETER BINTANG</h3>
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="input-suhu">SUHU PERMUKAAN (K) *</label>
+                        <input type="number" id="input-suhu" placeholder="Contoh: 5778" min="1">
+                    </div>
+                    <div class="form-group">
+                        <label for="input-lum">LUMINOSITAS (L/L☉)</label>
+                        <input type="number" id="input-lum" placeholder="Default: 1.0" step="any">
+                    </div>
+                    <div class="form-group">
+                        <label for="input-rad">RADIUS (R/R☉)</label>
+                        <input type="number" id="input-rad" placeholder="Default: 1.0" step="any">
+                    </div>
+                    <div class="form-group">
+                        <label for="input-am">MAGNITUDO ABSOLUT</label>
+                        <input type="number" id="input-am" placeholder="Default: 4.83" step="any">
+                    </div>
+                </div>
+
+                <div class="btn-group">
+                    <button type="button" class="btn" id="btn-hitung">&#9654; SCAN BINTANG</button>
+                    <button type="button" class="btn btn-secondary" id="btn-reset">RESET</button>
+                </div>
+                <p id="error-msg" class="error-text" role="alert"></p>
+                <p id="warn-msg" class="warn-text"></p>
+
+                <div class="star-preview-container">
+                    <canvas id="star-canvas" class="star-canvas" width="114" height="114"></canvas>
+                    <p id="res-deskripsi">Isi <strong>Suhu (K)</strong> (plus L, R, A_M bila ada) atau klik satu bintang di roster bawah untuk mulai scan.</p>
+                </div>
+            </div>
+
+            <div class="rpg-dark chart-box">
+                <h3>PERBANDINGAN TEMPERATUR KELAS SPEKTRAL</h3>
+                <canvas id="stellarChart"></canvas>
+            </div>
+        </div>
+
+        <div class="rpg-window table-panel">
+            <h3 style="color:var(--yellow);border-color:#000">ROSTER BINTANG: Stars.csv ({{ dataset|length }} data) &mdash; klik baris untuk scan otomatis</h3>
+            <div class="table-scroll">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>NAMA (ID)</th><th>SUHU</th><th>L</th><th>R</th><th>A_M</th><th>KELAS</th><th>FASE</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for star in dataset %}
+                        <tr class="star-row" onclick="pilihDariTabel({{ star.suhu }}, {{ star.luminositas }}, {{ star.radius }}, {{ star.magnitudo }})">
+                            <td><strong>{{ star.nama }}</strong></td>
+                            <td>{{ star.suhu }} K</td>
+                            <td>{{ star.luminositas }}</td>
+                            <td>{{ star.radius }}</td>
+                            <td>{{ star.magnitudo }}</td>
+                            <td>{{ star.kelas }}</td>
+                            <td>{{ star.jenis }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <p class="footer-note">STELLAR CLASSIFIER A07 &copy; 1994-2026 &mdash; TEKAN ENTER DI KOLOM MANA PUN UNTUK SCAN</p>
+    </div>
+
+<script>
+(function () {
+    "use strict";
+    const $ = (id) => document.getElementById(id);
+    const inputSuhu = $("input-suhu"), inputLum = $("input-lum"), inputRad = $("input-rad"), inputAm = $("input-am");
+    const errorMsg = $("error-msg"), warnMsg = $("warn-msg");
+
+    // Tampilkan error JS di layar supaya mudah dilacak
+    window.addEventListener("error", function (e) {
+        errorMsg.textContent = "JS ERROR: " + e.message;
+    });
+
+    /* ===== AUDIO 8-BIT ===== */
+    let audioCtx = null, sfxOn = true;
+    function tone(freq, type, dur, vol, slideTo) {
+        if (!sfxOn) return;
+        try {
+            const AC = window.AudioContext || window.webkitAudioContext;
+            audioCtx = audioCtx || new AC();
+            if (audioCtx.state === "suspended") audioCtx.resume();
+            const t = audioCtx.currentTime;
+            const osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
+            osc.type = type || "square";
+            osc.frequency.setValueAtTime(freq, t);
+            if (slideTo) osc.frequency.exponentialRampToValueAtTime(slideTo, t + dur);
+            gain.gain.setValueAtTime(vol || 0.06, t);
+            gain.gain.exponentialRampToValueAtTime(0.001, t + dur);
+            osc.connect(gain); gain.connect(audioCtx.destination);
+            osc.start(); osc.stop(t + dur);
+        } catch (e) { /* diabaikan */ }
+    }
+    const SFX = {
+        blip: () => tone(520, "square", 0.05),
+        confirm: () => { tone(587, "square", 0.07); setTimeout(() => tone(880, "square", 0.14), 70); },
+        coin: () => { tone(988, "square", 0.06); setTimeout(() => tone(1318, "square", 0.22), 65); },
+        hurt: () => tone(180, "sawtooth", 0.18, 0.09, 75),
+        type: () => tone(740, "square", 0.02, 0.02),
+        powerup: () => [330, 392, 659, 523, 587, 784].forEach((n, i) => setTimeout(() => tone(n, "square", 0.09), i * 75))
+    };
+
+    /* ===== TOAST & TOGGLE ===== */
+    let toastTimer = null, typeTimer = null;
+    function showToast(msg) {
+        $("toast-text").textContent = msg;
+        $("toast").classList.remove("hidden");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => $("toast").classList.add("hidden"), 2400);
+    }
+    $("btn-crt").addEventListener("click", () => {
+        const off = $("crt-screen").classList.toggle("crt-off");
+        $("crt-label").textContent = off ? "OFF" : "ON";
+        $("crt-label").className = off ? "off" : "";
+        off ? SFX.blip() : SFX.confirm();
+        showToast(off ? "MODE PIKSEL BERSIH (CRT OFF)" : "SCANLINE CRT AKTIF");
+    });
+    $("btn-sfx").addEventListener("click", () => {
+        sfxOn = !sfxOn;
+        $("sfx-label").textContent = sfxOn ? "ON" : "OFF";
+        $("sfx-label").className = sfxOn ? "" : "off";
+        if (sfxOn) { SFX.coin(); showToast("AUDIO 16-BIT: ON"); }
+    });
+
+    /* ===== SOUND TOMBOL PANAH KEMBALI KE MENU AWAL ===== */
+    const btnBackMenu = $("btn-back-menu");
+    if (btnBackMenu) {
+        btnBackMenu.addEventListener("click", function (e) {
+            e.preventDefault();
+            const tujuan = this.href;
+            SFX.blip();
+            setTimeout(() => {
+                window.location.href = tujuan;
+            }, 120);
+        });
+    }
+
+    /* ===== BINTANG PIXEL (SPRITE DIGAMBAR PER KOTAK) ===== */
+    const G = 19, S = 6, C = 9; // grid 19x19, tiap kotak 6px
+    function rgb(hex) { const n = parseInt(hex.slice(1), 16); return [n >> 16 & 255, n >> 8 & 255, n & 255]; }
+    function mix(hex, target, a) {
+        return "rgb(" + rgb(hex).map((v) => Math.round(v + (target - v) * a)).join(",") + ")";
+    }
+
+    function drawStar(color) {
+        const cv = $("star-canvas"), x = cv.getContext("2d");
+        cv.width = cv.height = G * S;
+        x.imageSmoothingEnabled = false;
+        x.clearRect(0, 0, cv.width, cv.height);
+
+        const cells = {};
+        for (let j = 0; j < G; j++) {
+            for (let i = 0; i < G; i++) {
+                const dx = i - C, dy = j - C, ax = Math.abs(dx), ay = Math.abs(dy);
+                let t = null;
+                if (dx * dx + dy * dy <= 18) {
+                    t = dx + dy < -2 ? "hi" : dx + dy > 3 ? "lo" : "mid";
+                } else if ((ax === 0 && ay <= 8) || (ay === 0 && ax <= 8) ||
+                           (ax <= 1 && ay <= 6) || (ay <= 1 && ax <= 6) ||
+                           (ax === ay && ax >= 4 && ax <= 6)) {
+                    t = "ray";
+                }
+                if (t) cells[i + "," + j] = t;
+            }
+        }
+        const fill = {
+            hi: mix(color, 255, 0.55),
+            mid: color,
+            lo: mix(color, 0, 0.35),
+            ray: mix(color, 255, 0.25)
+        };
+        // Outline hitam 1 kotak di sekeliling bintang
+        for (let j = 0; j < G; j++) {
+            for (let i = 0; i < G; i++) {
+                if (cells[i + "," + j]) continue;
+                if (cells[(i + 1) + "," + j] || cells[(i - 1) + "," + j] ||
+                    cells[i + "," + (j + 1)] || cells[i + "," + (j - 1)]) {
+                    x.fillStyle = "#000";
+                    x.fillRect(i * S, j * S, S, S);
+                }
+            }
+        }
+        Object.keys(cells).forEach((k) => {
+            const p = k.split(",");
+            x.fillStyle = fill[cells[k]];
+            x.fillRect(p[0] * S, p[1] * S, S, S);
+        });
+    }
+
+    function setStar(color, aktif) {
+        const cv = $("star-canvas");
+        drawStar(color);
+        cv.classList.toggle("pulse", aktif);
+        cv.style.filter = aktif ? "drop-shadow(0 0 12px " + color + ")" : "none";
+    }
+
+    /* ===== GRAFIK PERBANDINGAN (CANVAS PIXEL, TANPA LIBRARY) ===== */
+    const KELAS = [["O", 35000, "#41a6f6"], ["B", 20000, "#9be0ff"], ["A", 8750, "#f4f4f4"],
+                   ["F", 6750, "#fff0a8"], ["G", 5600, "#ffcd75"], ["K", 4450, "#ef7d57"], ["M", 3000, "#b13e53"]];
+    let inputTemp = 0;
+
+    function drawChart() {
+        const cv = $("stellarChart"), x = cv.getContext("2d");
+        cv.width = cv.clientWidth || 480;
+        cv.height = cv.clientHeight || 300;
+        const W = cv.width, H = cv.height, L = 48, B = 34, T = 26, R = 10;
+        const bars = KELAS.concat([["INPUT", inputTemp, "#38b764"]]);
+        const max = Math.max(40000, inputTemp * 1.1);
+
+        x.fillStyle = "#141013";
+        x.fillRect(0, 0, W, H);
+        x.font = "10px 'Silkscreen', monospace";
+
+        for (let g = 0; g <= 4; g++) {
+            const y = Math.round(H - B - (H - B - T) * g / 4);
+            x.fillStyle = "#29366f";
+            x.fillRect(L, y, W - L - R, 2);
+            x.fillStyle = "#94b0c2";
+            x.textAlign = "right";
+            x.fillText(Math.round(max * g / 4000) + "k", L - 6, y + 4);
+        }
+
+        const slot = (W - L - R) / bars.length, bw = Math.floor(slot * 0.62);
+        bars.forEach((b, i) => {
+            const h = Math.round((H - B - T) * b[1] / max);
+            const bx = Math.round(L + slot * i + (slot - bw) / 2), by = H - B - h;
+            if (h > 0) {
+                x.fillStyle = "#000";
+                x.fillRect(bx - 3, by - 3, bw + 6, h + 3);
+                x.fillStyle = b[2];
+                x.fillRect(bx, by, bw, h);
+                x.fillStyle = "rgba(255,255,255,.35)";
+                x.fillRect(bx, by, 4, h);
+                x.fillStyle = "#f4f4f4";
+                x.textAlign = "center";
+                x.fillText(String(Math.round(b[1])), bx + bw / 2, by - 8);
+            }
+            x.textAlign = "center";
+            x.fillStyle = i === 7 ? "#38b764" : "#ffcd75";
+            x.fillText(b[0], bx + bw / 2, H - 12);
+        });
+    }
+
+    /* ===== EFEK MENGETIK ===== */
+    function typeText(el, text) {
+        clearInterval(typeTimer);
+        el.textContent = "";
+        let i = 0;
+        typeTimer = setInterval(() => {
+            if (i >= text.length) { clearInterval(typeTimer); return; }
+            el.textContent += text.charAt(i);
+            if (i % 3 === 0) SFX.type();
+            i++;
+        }, 16);
+    }
+
+    /* ===== KLASIFIKASI ===== */
+    async function jalankanKlasifikasi() {
+        errorMsg.textContent = "";
+        warnMsg.textContent = "";
+        const suhu = parseFloat(inputSuhu.value);
+        if (!suhu || suhu <= 0) {
+            errorMsg.textContent = "Masukkan Suhu (K) lebih besar dari 0 dulu!";
+            SFX.hurt();
+            return;
+        }
+        const nilai = (el) => (el.value !== "" ? parseFloat(el.value) : null);
+        const payload = { suhu: suhu, luminositas: nilai(inputLum), radius: nilai(inputRad), magnitudo: nilai(inputAm) };
+
+        try {
+            const res = await fetch("/api/klasifikasi", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(payload)
+            });
+            const data = await res.json();
+            if (!res.ok) {
+                errorMsg.textContent = data.error || ("Server error " + res.status);
+                SFX.hurt();
+                return;
+            }
+
+            const teori = $("res-kelas-teori");
+            teori.textContent = "KELAS " + data.kelas_teori;
+            teori.style.color = data.warna_hex;
+            $("res-suhu-info").textContent = "Suhu: " + data.suhu + " K";
+
+            const ml = $("res-ml-kelas");
+            ml.textContent = "KELAS " + data.ml_kelas;
+            ml.style.color = "#38b764";
+            $("res-ml-conf").textContent = "Keyakinan model: " + data.ml_confidence + "%";
+            $("conf-bar").style.width = data.ml_confidence + "%";
+            $("conf-bar").style.backgroundColor = data.ml_confidence >= 60 ? "#38b764" : data.ml_confidence >= 40 ? "#ffcd75" : "#b13e53";
+
+            $("res-ml-fase").textContent = data.ml_fase.split(" (")[0].toUpperCase();
+            $("res-lambda").textContent = data.lambda_max;
+            typeText($("res-deskripsi"), data.deskripsi);
+
+            if (data.default_dipakai && data.default_dipakai.length) {
+                warnMsg.textContent = "! " + data.default_dipakai.join(", ") + " memakai nilai Matahari, fase evolusi AI bisa kurang akurat.";
+            }
+
+            const badge = $("status-badge");
+            badge.textContent = "● TERKLASIFIKASI";
+            badge.classList.add("badge-active");
+
+            setStar(data.warna_hex, true);
+            inputTemp = data.suhu;
+            drawChart();
+            data.cocok ? SFX.powerup() : SFX.coin();
+        } catch (err) {
+            console.error(err);
+            errorMsg.textContent = "Gagal terhubung ke server Flask: " + err.message;
+            SFX.hurt();
+        }
+    }
+
+    $("btn-hitung").addEventListener("click", () => { SFX.confirm(); jalankanKlasifikasi(); });
+    [inputSuhu, inputLum, inputRad, inputAm].forEach((el) =>
+        el.addEventListener("keypress", (e) => { if (e.key === "Enter") jalankanKlasifikasi(); })
+    );
+
+    /* ===== RESET ===== */
+    $("btn-reset").addEventListener("click", () => {
+        SFX.blip();
+        [inputSuhu, inputLum, inputRad, inputAm].forEach((el) => (el.value = ""));
+        errorMsg.textContent = "";
+        warnMsg.textContent = "";
+        clearInterval(typeTimer);
+        $("res-kelas-teori").textContent = "-";
+        $("res-kelas-teori").style.color = "";
+        $("res-suhu-info").textContent = "Menunggu input suhu...";
+        $("res-ml-kelas").textContent = "-";
+        $("res-ml-kelas").style.color = "";
+        $("res-ml-conf").textContent = "Keyakinan model: -";
+        $("conf-bar").style.width = "0";
+        $("res-ml-fase").textContent = "-";
+        $("res-lambda").textContent = "-";
+        $("res-deskripsi").innerHTML = "Isi <strong>Suhu (K)</strong> (plus L, R, A_M bila ada) atau klik satu bintang di roster bawah untuk mulai scan.";
+        const badge = $("status-badge");
+        badge.textContent = "● MENUNGGU INPUT";
+        badge.classList.remove("badge-active");
+        setStar("#3a4b96", false);
+        inputTemp = 0;
+        drawChart();
+    });
+
+    /* ===== KLIK BARIS ROSTER (global, dipanggil dari onclick tabel) ===== */
+    window.pilihDariTabel = function (suhu, lum, rad, am) {
+        inputSuhu.value = suhu;
+        inputLum.value = lum;
+        inputRad.value = rad;
+        inputAm.value = am;
+        SFX.blip();
+        jalankanKlasifikasi();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+    };
+
+    /* ===== INISIALISASI ===== */
+    setStar("#3a4b96", false);
+    drawChart();
+    window.addEventListener("resize", drawChart);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(drawChart);
+    $("status-badge").textContent = "● MENUNGGU INPUT";
+})();
+</script>
+</body>
+</html>
