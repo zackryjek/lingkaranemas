@@ -3,14 +3,14 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Stellar Temperature Classifier (A07) - Menu Awal</title>
+  <title>{{ JUDUL }} - Menu Awal</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Silkscreen:wght@400;700&family=VT323&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='css/menu.css') }}">
   <style>
-    /* ===== FLOWCHART STANDAR (SESUAI ALUR APP.PY) ===== */
+    /* ===== FLOWCHART STANDAR (SESUAI ALUR APP.PY & HYG v4.2) ===== */
     #flowchart .modal-box {
       width: min(740px, 95vw);
       max-height: 90vh;
@@ -224,6 +224,44 @@
       height: 100%;
     }
 
+    /* ===== TOMBOL KONTROL BGM POJOK KANAN BAWAH ===== */
+    #stellar-bgm-toggle {
+      position: fixed;
+      right: 16px;
+      bottom: 42px;
+      z-index: 9999;
+      font-family: "Press Start 2P", monospace;
+      font-size: 0.6rem;
+      padding: 9px 12px;
+      border: 3px solid #ffcd75;
+      background: #1a1c2c;
+      color: #f4f4f4;
+      box-shadow: 4px 4px 0 #141013;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    #stellar-bgm-toggle:hover {
+      background: #29366f;
+    }
+
+    #stellar-bgm-toggle.bgm-on {
+      border-color: #38b764;
+      color: #73eff7;
+    }
+
+    #stellar-bgm-toggle.bgm-on .bgm-icon {
+      color: #ffcd75;
+      animation: bgmBounce 0.65s steps(2) infinite;
+    }
+
+    @keyframes bgmBounce {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-2px); }
+    }
+
     @media (max-width: 600px) {
       .fc-branch, .fc-parallel { grid-template-columns: 1fr; }
       .fc-io { width: 92%; transform: skewX(-8deg); }
@@ -234,6 +272,11 @@
 <body>
   <canvas id="starfield" aria-hidden="true"></canvas>
   <div class="crt-overlay" aria-hidden="true"></div>
+
+  <!-- TOMBOL BGM RETRO -->
+  <button type="button" id="stellar-bgm-toggle" aria-label="Nyalakan atau matikan musik latar">
+    <span class="bgm-icon">&#9834;</span> BGM: OFF
+  </button>
 
   <!-- LAYAR MENU AWAL -->
   <div class="start-overlay">
@@ -257,7 +300,7 @@
         <span class="t1">STELLAR</span>
         <span class="t2">CLASSIFIER</span>
       </h1>
-      <p class="start-sub">Klasifikasi Temperatur &amp; Fase Evolusi Bintang</p>
+      <p class="start-sub">{{ JUDUL }}</p>
 
       <div class="spectrum" aria-hidden="true">
         <span style="background:#41a6f6">O</span>
@@ -294,7 +337,7 @@
     </div>
   </div>
 
-  <!-- POP-UP FLOWCHART STANDAR (SESUAI APP.PY) -->
+  <!-- POP-UP FLOWCHART STANDAR (SESUAI ALUR APP.PY & HYG v4.2) -->
   <div id="flowchart" class="modal-target">
     <div class="rpg-dark modal-box">
       <div class="modal-header">
@@ -310,18 +353,15 @@
       </div>
 
       <div class="fc-chart">
-        <!-- 1. START -->
         <div class="fc-terminator">MULAI (START SERVER)</div>
         <div class="fc-arrow">&#9660;</div>
 
-        <!-- 2. INISIALISASI & TRAINING -->
         <div class="fc-process">
           <strong>LOAD DATA &amp; LATIH MODEL</strong>
-          <small>Baca <code>Stars.csv</code> &rarr; Latih 2 <code>RandomForestClassifier</code> (kelas spektral &amp; tipe evolusi) + hitung akurasi split 80:20</small>
+          <small>Baca <code>Stars.csv</code> (HYG v4.2) &rarr; Latih 2 <code>RandomForestClassifier</code> (kelas spektral &amp; fase evolusi) + hitung akurasi split 80:20</small>
         </div>
         <div class="fc-arrow"><small>User buka /scanner (PLAY)</small>&#9660;</div>
 
-        <!-- 3. INPUT USER -->
         <div class="fc-io">
           <div>
             <strong>INPUT PARAMETER BINTANG</strong>
@@ -330,7 +370,6 @@
         </div>
         <div class="fc-arrow">&#9660;</div>
 
-        <!-- 4. VALIDASI SUHU -->
         <div class="fc-decision-wrap">
           <svg viewBox="0 0 260 118" aria-hidden="true">
             <polygon points="130,4 254,59 130,114 6,59" fill="#ffcd75" stroke="#000" stroke-width="4"/>
@@ -360,7 +399,6 @@
           </div>
         </div>
 
-        <!-- 5. DEFAULT SURYA -->
         <div class="fc-branch">
           <div class="fc-branch-col">
             <span class="fc-tag-yes">YA (KOSONG)</span>
@@ -379,7 +417,6 @@
         </div>
         <div class="fc-arrow">&#9660;</div>
 
-        <!-- 6. PROSES PARALEL: FISIKA & ML -->
         <div class="fc-parallel">
           <div class="fc-process">
             <strong>HITUNG FISIKA TEORETIS</strong>
@@ -387,12 +424,11 @@
           </div>
           <div class="fc-process">
             <strong>PREDIKSI RANDOM FOREST</strong>
-            <small>Prediksi <code>ml_kelas</code>, keyakinan <code>predict_proba (%)</code>, &amp; fase evolusi (6 tipe)</small>
+            <small>Prediksi <code>ml_kelas</code>, keyakinan <code>predict_proba (%)</code>, &amp; fase evolusi (Tipe 1&ndash;5 HYG)</small>
           </div>
         </div>
         <div class="fc-arrow">&#9660;</div>
 
-        <!-- 7. COCOKKAN TEORI VS ML -->
         <div class="fc-decision-wrap">
           <svg viewBox="0 0 260 118" aria-hidden="true">
             <polygon points="130,4 254,59 130,114 6,59" fill="#ffcd75" stroke="#000" stroke-width="4"/>
@@ -412,13 +448,12 @@
             <span class="fc-tag-no">TIDAK</span>
             <div class="fc-process">
               <strong>STATUS: BERBEDA</strong>
-              <small>Tampilkan catatan cek label dataset / nilai L, R, A_M</small>
+              <small>Tampilkan catatan cek parameter L, R, A_M</small>
             </div>
           </div>
         </div>
         <div class="fc-arrow">&#9660;</div>
 
-        <!-- 8. OUTPUT -->
         <div class="fc-io">
           <div>
             <strong>OUTPUT HASIL SCANNER</strong>
@@ -427,7 +462,6 @@
         </div>
         <div class="fc-arrow">&#9660;</div>
 
-        <!-- 9. END -->
         <div class="fc-terminator is-end">SELESAI (END)</div>
       </div>
     </div>
@@ -438,28 +472,46 @@
       "use strict";
       const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-      /* ===== AUDIO 8-BIT ===== */
+      /* ===== AUDIO 8-BIT & BACKSOUND OBSERVATORY (SINKRON ANTAR HALAMAN) ===== */
+      const BGM_KEY = "stellar_a07_bgm_enabled";
+      const STEP_KEY = "stellar_a07_bgm_step";
       let audioCtx = null;
+      let isBgmPlaying = false;
+      let bgmTimer = null;
+      let bgmStep = parseInt(sessionStorage.getItem(STEP_KEY) || "0", 10) || 0;
+
+      // Default aktif sejak awal jika user belum pernah mematikan
+      if (localStorage.getItem(BGM_KEY) === null) {
+        localStorage.setItem(BGM_KEY, "1");
+      }
+
+      function getAudioCtx() {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!audioCtx) audioCtx = new AC();
+        if (audioCtx.state === "suspended") audioCtx.resume();
+        return audioCtx;
+      }
+
       function tone(freq, type, dur, vol, slideTo) {
-        if (localStorage.getItem("sfxOn") === "false") return;
+        if (localStorage.getItem(BGM_KEY) === "0") return;
         try {
-          const AC = window.AudioContext || window.webkitAudioContext;
-          audioCtx = audioCtx || new AC();
-          if (audioCtx.state === "suspended") audioCtx.resume();
-          const t = audioCtx.currentTime;
-          const osc = audioCtx.createOscillator();
-          const gain = audioCtx.createGain();
+          const ctx = getAudioCtx();
+          if (ctx.state !== "running") return;
+          const t = ctx.currentTime;
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
           osc.type = type || "square";
           osc.frequency.setValueAtTime(freq, t);
           if (slideTo) osc.frequency.exponentialRampToValueAtTime(slideTo, t + dur);
           gain.gain.setValueAtTime(vol || 0.06, t);
           gain.gain.exponentialRampToValueAtTime(0.001, t + dur);
           osc.connect(gain);
-          gain.connect(audioCtx.destination);
+          gain.connect(ctx.destination);
           osc.start();
           osc.stop(t + dur);
         } catch (e) {}
       }
+
       const SFX = {
         blip: () => tone(520, "square", 0.05),
         confirm: () => {
@@ -472,14 +524,115 @@
           )
       };
 
-      /* ===== LATAR BINTANG BERGERAK (warna mengikuti kelas spektral) ===== */
+      const N = {
+        _: 0,
+        A2: 110.00, C3: 130.81, D3: 146.83, E3: 164.81, F3: 174.61, G3: 196.00, A3: 220.00,
+        C4: 261.63, D4: 293.66, E4: 329.63, F4: 349.23, G4: 392.00, A4: 440.00, B4: 493.88,
+        C5: 523.25, D5: 587.33, E5: 659.25
+      };
+
+      const BGM_MELODY = [
+        N.E4, N._,  N.G4, N.A4,  N.C5, N._,  N.B4, N.G4,
+        N.A4, N._,  N.E4, N._,   N.D4, N._,  N.E4, N._,
+        N.F4, N._,  N.A4, N.C5,  N.D5, N._,  N.C5, N.A4,
+        N.G4, N._,  N.E4, N.D4,  N.C4, N._,  N._,  N._
+      ];
+
+      const BGM_BASS = [
+        N.A2, N._,  N.E3, N._,   N.A2, N._,  N.E3, N._,
+        N.F3, N._,  N.C3, N._,   N.G3, N._,  N.D3, N._,
+        N.F3, N._,  N.C3, N._,   N.D3, N._,  N.A2, N._,
+        N.G3, N._,  N.G3, N._,   N.C3, N._,  N.G3, N._
+      ];
+
+      const bgmBtn = document.getElementById("stellar-bgm-toggle");
+
+      function updateBgmUI() {
+        if (!bgmBtn) return;
+        const enabled = localStorage.getItem(BGM_KEY) !== "0";
+        bgmBtn.classList.toggle("bgm-on", enabled);
+        bgmBtn.innerHTML = enabled
+          ? `<span class="bgm-icon">&#9835;</span> BGM: ON`
+          : `<span class="bgm-icon">&#9834;</span> BGM: OFF`;
+      }
+
+      function playBgmStep() {
+        if (!isBgmPlaying) return;
+        const idxNow = bgmStep % BGM_MELODY.length;
+        const mel = BGM_MELODY[idxNow];
+        const bass = BGM_BASS[idxNow];
+        if (mel) tone(mel, "triangle", 0.30, 0.09);
+        if (bass) tone(bass, "sine", 0.34, 0.11);
+        bgmStep = (idxNow + 1) % BGM_MELODY.length;
+        sessionStorage.setItem(STEP_KEY, String(bgmStep));
+      }
+
+      async function startBgm() {
+        if (isBgmPlaying || localStorage.getItem(BGM_KEY) === "0") return;
+        try {
+          const ctx = getAudioCtx();
+          if (ctx.state === "suspended") await ctx.resume();
+          if (ctx.state !== "running") return;
+          isBgmPlaying = true;
+          localStorage.setItem(BGM_KEY, "1");
+          updateBgmUI();
+          playBgmStep();
+          bgmTimer = setInterval(playBgmStep, 310);
+        } catch (e) {}
+      }
+
+      function stopBgm() {
+        isBgmPlaying = false;
+        localStorage.setItem(BGM_KEY, "0");
+        if (bgmTimer) {
+          clearInterval(bgmTimer);
+          bgmTimer = null;
+        }
+        updateBgmUI();
+      }
+
+      updateBgmUI();
+
+      if (bgmBtn) {
+        bgmBtn.addEventListener("click", async (e) => {
+          e.stopPropagation();
+          if (localStorage.getItem(BGM_KEY) !== "0" && isBgmPlaying) {
+            stopBgm();
+          } else {
+            localStorage.setItem(BGM_KEY, "1");
+            await startBgm();
+          }
+        });
+      }
+
+      if (localStorage.getItem(BGM_KEY) !== "0") {
+        // Coba nyalakan langsung saat halaman dimuat
+        startBgm();
+
+        // Fallback jika browser menunggu interaksi pertama user
+        const unlockBgm = async () => {
+          if (!isBgmPlaying && localStorage.getItem(BGM_KEY) !== "0") {
+            await startBgm();
+          }
+          if (isBgmPlaying) {
+            document.removeEventListener("pointerdown", unlockBgm);
+            document.removeEventListener("keydown", unlockBgm);
+            document.removeEventListener("click", unlockBgm);
+          }
+        };
+        document.addEventListener("pointerdown", unlockBgm);
+        document.addEventListener("keydown", unlockBgm);
+        document.addEventListener("click", unlockBgm);
+      }
+
+      /* ===== LATAR BINTANG BERGERAK ===== */
       const sf = document.getElementById("starfield");
       const sx = sf.getContext("2d");
       const WARNA = ["#41a6f6", "#9be0ff", "#f4f4f4", "#fff0a8", "#ffcd75", "#ef7d57", "#b13e53"];
       let stars = [], shoot = null, frame = 0;
 
       function buatBintang() {
-        sf.width = Math.ceil(window.innerWidth / 4);   // resolusi rendah = piksel besar
+        sf.width = Math.ceil(window.innerWidth / 4);
         sf.height = Math.ceil(window.innerHeight / 4);
         const n = Math.max(40, Math.floor((sf.width * sf.height) / 220));
         stars = [];
@@ -531,7 +684,7 @@
 
       let lastT = 0;
       function loop(t) {
-        if (t - lastT > 66) {          // ~15 fps agar terasa retro
+        if (t - lastT > 66) {
           lastT = t;
           langkah();
           gambarBintang();
@@ -544,7 +697,7 @@
       if (!reduceMotion) requestAnimationFrame(loop);
       window.addEventListener("resize", () => { buatBintang(); gambarBintang(); });
 
-      /* ===== SPRITE PIXEL (digambar per kotak + outline hitam) ===== */
+      /* ===== SPRITE PIXEL ===== */
       function hexRgb(h) { const n = parseInt(h.slice(1), 16); return [n >> 16 & 255, n >> 8 & 255, n & 255]; }
       function mix(h, target, a) {
         return "rgb(" + hexRgb(h).map((v) => Math.round(v + (target - v) * a)).join(",") + ")";
@@ -573,7 +726,6 @@
         });
       }
 
-      // Planet berbatu (oranye) dengan kawah
       (function () {
         const base = "#ef7d57", G = 16, c = 7.5;
         const kawah = { "5,5": 1, "6,5": 1, "9,8": 1, "10,8": 1, "9,9": 1, "4,10": 1, "5,10": 1 };
@@ -586,7 +738,6 @@
         });
       })();
 
-      // Matahari/bintang dengan sinar
       (function () {
         const base = "#ffcd75", G = 19, c = 9;
         lukis("sp-sun", G, 6, (i, j) => {
@@ -601,7 +752,6 @@
         });
       })();
 
-      // Planet bercincin (biru) bergaris
       (function () {
         const G = 20, c = 9.5;
         lukis("sp-ring", G, 4, (i, j) => {
@@ -624,7 +774,6 @@
         btn.addEventListener("mouseenter", () => SFX.blip());
       });
 
-      // 1. Tombol PLAY (/scanner) -> bunyi powerup lalu pindah halaman
       const btnScanner = document.querySelector('a[href*="scanner"]');
       if (btnScanner) {
         btnScanner.addEventListener("click", function (e) {
@@ -635,7 +784,6 @@
         });
       }
 
-      // 2. Tombol TEORI (/teori) -> bunyi confirm lalu pindah halaman
       const btnTeori = document.querySelector('a[href*="teori"]');
       if (btnTeori) {
         btnTeori.addEventListener("click", function (e) {
@@ -646,7 +794,6 @@
         });
       }
 
-      // 3. Tombol ABOUT US (/about) -> bunyi confirm lalu pindah halaman
       const btnAbout = document.querySelector('a[href*="about"]');
       if (btnAbout) {
         btnAbout.addEventListener("click", function (e) {
@@ -657,17 +804,15 @@
         });
       }
 
-      // 4. Tombol FLOWCHART -> bunyi confirm
       document.querySelectorAll('a[href="#flowchart"]').forEach((btn) => {
         btn.addEventListener("click", () => SFX.confirm());
       });
 
-      // 5. Tombol tutup (X) -> bunyi blip
       document.querySelectorAll('a[href="#"]').forEach((btn) => {
         btn.addEventListener("click", () => SFX.blip());
       });
 
-      /* ===== KURSOR MENU & KEYBOARD (panah atas/bawah, Enter, Esc) ===== */
+      /* ===== KURSOR MENU & KEYBOARD ===== */
       const items = Array.prototype.slice.call(document.querySelectorAll(".start-btn"));
       let idx = 0;
       function pilih(i, bunyi) {
@@ -694,7 +839,6 @@
         if (modalBuka) return;
         if (e.key === "ArrowDown" || e.key === "s" || e.key === "S") { e.preventDefault(); pilih(idx + 1, true); }
         else if (e.key === "ArrowUp" || e.key === "w" || e.key === "W") { e.preventDefault(); pilih(idx - 1, true); }
-        // Enter memakai perilaku bawaan tautan yang sedang fokus
       });
 
       pilih(0, false);

@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Teori Stellar - Stellar Temperature Classifier (A07)</title>
+  <title>Teori Stellar - {{ JUDUL }}</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Silkscreen:wght@400;700&family=VT323&display=swap" rel="stylesheet">
@@ -20,12 +20,12 @@
         <a href="{{ url_for('menu_awal') }}" class="btn btn-secondary" id="btn-back" title="Kembali ke Menu Utama">&#8592;</a>
         <div>
           <h1>TEORI STELLAR</h1>
-          <p>Landasan fisika &amp; astronomi di balik <strong>Stellar Classifier (A07)</strong></p>
+          <p>Landasan fisika &amp; astronomi di balik <strong>{{ JUDUL }}</strong></p>
         </div>
       </div>
       <div class="hud-right">
         <button type="button" class="toggle" id="btn-crt">CRT: <span id="crt-label">ON</span></button>
-        <button type="button" class="toggle" id="btn-sfx">SFX: <span id="sfx-label">ON</span></button>
+        <button type="button" class="toggle" id="btn-sfx">SFX/BGM: <span id="sfx-label">ON</span></button>
       </div>
     </header>
 
@@ -329,32 +329,118 @@
     (function () {
       "use strict";
       const $ = (id) => document.getElementById(id);
+
+      /* ===== AUDIO 8-BIT & BACKSOUND OBSERVATORY (SINKRON ANTAR HALAMAN) ===== */
+      const BGM_KEY = "stellar_a07_bgm_enabled";
+      const STEP_KEY = "stellar_a07_bgm_step";
+
+      if (localStorage.getItem(BGM_KEY) === null) {
+        localStorage.setItem(BGM_KEY, "1");
+      }
+
       let audioCtx = null;
-      let sfxOn = localStorage.getItem("sfxOn") !== "false";
+      let sfxOn = localStorage.getItem(BGM_KEY) !== "0";
+      let bgmTimer = null;
+      let bgmStep = parseInt(sessionStorage.getItem(STEP_KEY) || "0", 10) || 0;
+
+      function getAudioCtx() {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!audioCtx) audioCtx = new AC();
+        if (audioCtx.state === "suspended") audioCtx.resume();
+        return audioCtx;
+      }
 
       function tone(freq, type, dur, vol) {
         if (!sfxOn) return;
         try {
-          const AC = window.AudioContext || window.webkitAudioContext;
-          audioCtx = audioCtx || new AC();
-          if (audioCtx.state === "suspended") audioCtx.resume();
-          const t = audioCtx.currentTime;
-          const osc = audioCtx.createOscillator();
-          const gain = audioCtx.createGain();
+          const ctx = getAudioCtx();
+          if (ctx.state !== "running") return;
+          const t = ctx.currentTime;
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
           osc.type = type || "square";
           osc.frequency.setValueAtTime(freq, t);
           gain.gain.setValueAtTime(vol || 0.06, t);
           gain.gain.exponentialRampToValueAtTime(0.001, t + dur);
-          osc.connect(gain); gain.connect(audioCtx.destination);
+          osc.connect(gain); gain.connect(ctx.destination);
           osc.start(); osc.stop(t + dur);
         } catch (e) {}
       }
+
       const SFX = {
         blip: () => tone(520, "square", 0.05),
         confirm: () => { tone(587, "square", 0.07); setTimeout(() => tone(880, "square", 0.14), 70); },
         coin: () => { tone(988, "square", 0.06); setTimeout(() => tone(1318, "square", 0.22), 65); },
         powerup: () => [330, 392, 659, 523, 587, 784].forEach((n, i) => setTimeout(() => tone(n, "square", 0.09), i * 75))
       };
+
+      /* ===== MESIN BACKSOUND 16-BIT OBSERVATORY ===== */
+      const N = {
+        _: 0,
+        A2: 110.00, C3: 130.81, D3: 146.83, E3: 164.81, F3: 174.61, G3: 196.00, A3: 220.00,
+        C4: 261.63, D4: 293.66, E4: 329.63, F4: 349.23, G4: 392.00, A4: 440.00, B4: 493.88,
+        C5: 523.25, D5: 587.33, E5: 659.25
+      };
+
+      const BGM_MELODY = [
+        N.E4, N._,  N.G4, N.A4,  N.C5, N._,  N.B4, N.G4,
+        N.A4, N._,  N.E4, N._,   N.D4, N._,  N.E4, N._,
+        N.F4, N._,  N.A4, N.C5,  N.D5, N._,  N.C5, N.A4,
+        N.G4, N._,  N.E4, N.D4,  N.C4, N._,  N._,  N._
+      ];
+
+      const BGM_BASS = [
+        N.A2, N._,  N.E3, N._,   N.A2, N._,  N.E3, N._,
+        N.F3, N._,  N.C3, N._,   N.G3, N._,  N.D3, N._,
+        N.F3, N._,  N.C3, N._,   N.D3, N._,  N.A2, N._,
+        N.G3, N._,  N.G3, N._,   N.C3, N._,  N.G3, N._
+      ];
+
+      function playBgmStep() {
+        if (!sfxOn) return;
+        const idxNow = bgmStep % BGM_MELODY.length;
+        const mel = BGM_MELODY[idxNow];
+        const bass = BGM_BASS[idxNow];
+        if (mel) tone(mel, "triangle", 0.30, 0.085);
+        if (bass) tone(bass, "sine", 0.34, 0.10);
+        bgmStep = (idxNow + 1) % BGM_MELODY.length;
+        sessionStorage.setItem(STEP_KEY, String(bgmStep));
+      }
+
+      async function startBgm() {
+        if (!sfxOn || bgmTimer) return;
+        try {
+          const ctx = getAudioCtx();
+          if (ctx.state === "suspended") await ctx.resume();
+          if (ctx.state !== "running") return;
+          playBgmStep();
+          bgmTimer = setInterval(playBgmStep, 310);
+        } catch (e) {}
+      }
+
+      function stopBgm() {
+        if (bgmTimer) {
+          clearInterval(bgmTimer);
+          bgmTimer = null;
+        }
+      }
+
+      if (sfxOn) {
+        startBgm();
+        const unlockBgm = async () => {
+          if (sfxOn && !bgmTimer) {
+            await startBgm();
+          }
+          if (bgmTimer) {
+            document.removeEventListener("pointerdown", unlockBgm);
+            document.removeEventListener("keydown", unlockBgm);
+            document.removeEventListener("click", unlockBgm);
+          }
+        };
+        document.addEventListener("pointerdown", unlockBgm);
+        document.addEventListener("keydown", unlockBgm);
+        document.addEventListener("click", unlockBgm);
+      }
 
       let toastTimer = null;
       function showToast(msg) {
@@ -378,12 +464,20 @@
         off ? SFX.blip() : SFX.confirm();
         showToast(off ? "MODE PIKSEL BERSIH (CRT OFF)" : "SCANLINE CRT AKTIF");
       });
-      $("btn-sfx").addEventListener("click", () => {
+      $("btn-sfx").addEventListener("click", async () => {
         sfxOn = !sfxOn;
         localStorage.setItem("sfxOn", sfxOn);
+        localStorage.setItem(BGM_KEY, sfxOn ? "1" : "0");
         $("sfx-label").textContent = sfxOn ? "ON" : "OFF";
         $("sfx-label").className = sfxOn ? "" : "off";
-        if (sfxOn) { SFX.coin(); showToast("AUDIO 16-BIT: ON"); }
+        if (sfxOn) {
+          await startBgm();
+          SFX.coin();
+          showToast("AUDIO & BGM 16-BIT: ON");
+        } else {
+          stopBgm();
+          showToast("AUDIO & BGM 16-BIT: OFF");
+        }
       });
 
       /* Buka/tutup semua + sound klik judul */

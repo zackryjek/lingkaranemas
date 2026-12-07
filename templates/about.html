@@ -3,294 +3,708 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>About Us - Stellar Temperature Classifier (A07)</title>
+  <title>About Us - {{ JUDUL }}</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Silkscreen:wght@400;700&family=VT323&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='css/about-dialog.css') }}">
   <style>
-    /* GRID KARAKTER PIXEL TIM PENGEMBANG */
-    .dev-grid {
+    /* ===== SERAGAMKAN SEMUA FONT DESKRIPSI KE GAYA PIXEL RETRO ===== */
+    .about-lead,
+    .info-box p,
+    .member-role,
+    .credit-text,
+    .speech-text,
+    .blueprint-desc,
+    .qris-support-desc {
+      font-family: 'VT323', monospace !important;
+      font-size: 1.4rem !important;
+      line-height: 1.35 !important;
+      letter-spacing: 0.4px !important;
+    }
+
+    .member-origin,
+    .talk-cta,
+    .class-tag,
+    .nim-tag {
+      font-family: 'Silkscreen', monospace !important;
+    }
+
+    .talk-cta {
+      white-space: nowrap !important;
+    }
+
+    /* ===== KARTU DUKUNGAN & SUPPORT QRIS 16-BIT ===== */
+    .qris-support-card {
+      border-color: #ffcd75 !important;
+      box-shadow: 5px 5px 0 #141013 !important;
+    }
+
+    .qris-support-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-      gap: 16px;
-      margin-top: 14px;
+      grid-template-columns: minmax(220px, 280px) 1fr;
+      gap: 18px;
+      align-items: center;
+      margin-top: 8px;
     }
 
-    .dev-card {
-      background: #14182e;
-      border: 4px solid #000;
-      box-shadow: inset -4px -4px 0 #0b0e1c, inset 4px 4px 0 #2b355e, 4px 4px 0 #000;
-      padding: 14px 10px;
+    @media (max-width: 720px) {
+      .qris-support-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .qris-box-frame {
+      background: #f8fafc;
+      border: 3px solid #141013;
+      box-shadow: 4px 4px 0 #0b0c12;
+      padding: 10px;
       text-align: center;
-      cursor: pointer;
-      user-select: none;
-      position: relative;
-      transition: transform 0.2s steps(3), box-shadow 0.2s ease, border-color 0.2s ease, background-color 0.2s ease;
     }
 
-    .dev-card:hover, .dev-card:focus-visible {
-      border-color: var(--accent, #ffcd75);
-      background: #1e2547;
-      transform: translateY(-4px);
-      box-shadow:
-        inset -4px -4px 0 #10152b,
-        inset 4px 4px 0 #485999,
-        0 8px 0 #000;
+    .qris-box-frame img {
+      width: 100%;
+      max-width: 245px;
+      height: auto;
+      display: block;
+      margin: 0 auto;
+      border: 2px solid #1e293b;
+      cursor: zoom-in;
     }
 
-    .sprite-stage {
-      width: 112px;
-      height: 136px;
-      margin: 0 auto 10px;
-      background: #0b0e1c;
-      border: 3px solid #000;
-      box-shadow: inset 3px 3px 0 #05070f;
+    .qris-frame-sub {
+      margin-top: 8px;
+      font-family: 'Silkscreen', monospace;
+      font-size: 0.64rem;
+      color: #0f172a;
+      line-height: 1.4;
+    }
+
+    .qris-support-desc {
+      color: #e2e8f0;
+      margin: 0 0 12px;
+    }
+
+    .qris-meta-panel {
+      background: #101322;
+      border: 2px solid #3b4d80;
+      padding: 10px 12px;
+      margin-bottom: 12px;
+      font-family: 'Silkscreen', monospace;
+      font-size: 0.72rem;
+      color: #73eff7;
+      line-height: 1.65;
+    }
+
+    .qris-meta-panel strong {
+      color: #ffcd75;
+    }
+
+    .qris-btn-row {
       display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .qris-btn-primary {
+      font-family: 'Press Start 2P', monospace;
+      font-size: 0.56rem;
+      padding: 8px 11px;
+      background: #38b764;
+      color: #141013;
+      border: 2px solid #f4f4f4;
+      box-shadow: 2px 2px 0 #141013;
+      cursor: pointer;
+    }
+
+    .qris-btn-primary:hover {
+      background: #a7f070;
+    }
+
+    .qris-btn-secondary {
+      font-family: 'Press Start 2P', monospace;
+      font-size: 0.56rem;
+      padding: 8px 11px;
+      background: #29366f;
+      color: #ffcd75;
+      border: 2px solid #ffcd75;
+      box-shadow: 2px 2px 0 #141013;
+      cursor: pointer;
+    }
+
+    .qris-btn-secondary:hover {
+      background: #3b4d80;
+    }
+
+    .qris-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(6, 8, 16, 0.88);
+      display: none;
       align-items: center;
       justify-content: center;
-      overflow: hidden;
+      z-index: 99990;
+      padding: 16px;
     }
 
-    .dev-canvas {
-      width: 96px;
-      height: 120px;
+    .qris-modal-backdrop.open {
+      display: flex;
+    }
+
+    .qris-modal-box {
+      background: #141829;
+      border: 3px solid #ffcd75;
+      box-shadow: 6px 6px 0 #141013;
+      padding: 16px;
+      max-width: 370px;
+      width: 100%;
+      text-align: center;
+    }
+
+    .qris-modal-box p {
+      font-family: 'Silkscreen', monospace;
+      font-size: 0.7rem;
+      color: #ffcd75;
+      margin: 0 0 12px;
+      line-height: 1.5;
+    }
+
+    .qris-modal-box img {
+      width: 100%;
+      height: auto;
+      display: block;
+      background: #ffffff;
+      border: 2px solid #141013;
+      margin-bottom: 12px;
+    }
+
+    /* ===== ORNAMEN & TEMA VISUAL COMM-LINK UNTUK TIAP KARAKTER ===== */
+    .comm-stage {
+      position: relative !important;
+      overflow: hidden !important;
+      transition: background 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    /* Bingkai Ornamen Sudut Mekanis */
+    .stage-ornament-layer {
+      position: absolute;
+      inset: 5px;
+      pointer-events: none;
+      z-index: 4;
+      border: 2px solid rgba(255, 255, 255, 0.14);
+    }
+
+    .corner-bracket {
+      position: absolute;
+      width: 16px;
+      height: 16px;
+      border: 3px solid currentColor;
+    }
+    .cb-tl { top: -2px; left: -2px; border-right: none; border-bottom: none; }
+    .cb-tr { top: -2px; right: -2px; border-left: none; border-bottom: none; }
+    .cb-bl { bottom: -2px; left: -2px; border-right: none; border-top: none; }
+    .cb-br { bottom: -2px; right: -2px; border-left: none; border-top: none; }
+
+    /* KUNCI TOMBOL PREV, NEXT, TUTUP DI KANAN ATAS LAYOUT */
+    .comm-stage .comm-top-controls {
+      position: absolute !important;
+      top: 16px !important;
+      right: 16px !important;
+      left: auto !important;
+      margin: 0 !important;
+      display: flex !important;
+      align-items: center !important;
+      gap: 6px !important;
+      z-index: 25 !important;
+    }
+
+    /* PINDAHKAN BADGE STATUS KE RUANG KOSONG DI BAWAH TOMBOL NAVIGASI */
+    .char-status-banner {
+      position: absolute !important;
+      top: 56px !important;
+      right: 16px !important;
+      left: auto !important;
+      margin: 0 !important;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-family: 'Press Start 2P', monospace;
+      font-size: 0.52rem;
+      padding: 6px 10px;
+      border: 2px solid currentColor;
+      background: rgba(10, 12, 20, 0.94);
+      box-shadow: 3px 3px 0 #141013;
+      white-space: nowrap;
+      z-index: 20 !important;
+    }
+
+    .status-led {
+      width: 8px;
+      height: 8px;
+      background: currentColor;
+      display: inline-block;
+      animation: ledBlink 1.1s steps(2) infinite;
+    }
+
+    @keyframes ledBlink {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.25; }
+    }
+
+    /* Jendela Observasi Animasi Bersih */
+    .obs-window {
+      position: relative !important;
+      overflow: hidden !important;
+      background: #080a12 !important;
+    }
+
+    #obs-scene-canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
       image-rendering: pixelated;
     }
 
-    .dev-card:hover .dev-canvas {
-      animation: sprite-hop 0.45s steps(2) infinite;
-    }
-
-    @keyframes sprite-hop {
-      0%, 100% { transform: translateY(0); }
-      50% { transform: translateY(-4px); }
-    }
-
-    .dev-badge {
-      display: inline-block;
-      font-family: 'Press Start 2P', monospace;
-      font-size: 9px;
-      padding: 4px 7px;
-      margin-bottom: 8px;
-      background: #000;
-      color: var(--accent, #ffcd75);
-      border: 2px solid var(--accent, #ffcd75);
-    }
-
-    .dev-name {
-      font-family: 'Silkscreen', monospace;
-      font-weight: 700;
-      font-size: 14px;
-      color: #f4f4f4;
-      margin: 4px 0 0;
-      line-height: 1.3;
-    }
-
-    .dev-nick {
-      font-family: 'VT323', monospace;
-      font-size: 18px;
-      color: var(--accent, #ef7d57);
-      margin-bottom: 2px;
-    }
-
-    .dev-nim {
-      font-family: 'Press Start 2P', monospace;
-      font-size: 10px;
-      color: #9be0ff;
-      margin: 6px 0;
-    }
-
-    .dev-origin {
-      font-family: 'VT323', monospace;
-      font-size: 18px;
+    /* ------------------------------------------------------------
+       1. ZACKRY — ESTETIKA KOSMOS
+    ------------------------------------------------------------ */
+    .comm-stage[data-theme="zackry"] {
       color: #ffcd75;
-      letter-spacing: 0.5px;
+      background:
+        radial-gradient(circle at 18% 20%, rgba(192, 132, 252, 0.18), transparent 45%),
+        radial-gradient(circle at 85% 75%, rgba(255, 205, 117, 0.14), transparent 50%),
+        linear-gradient(160deg, #1e1438 0%, #2b1a4d 52%, #130d24 100%) !important;
+      border-color: #ffcd75 !important;
+      box-shadow: 0 0 0 4px #141013, 0 0 28px rgba(255, 205, 117, 0.35) !important;
+    }
+    .comm-stage[data-theme="zackry"] .obs-window {
+      border-color: #c084fc !important;
+      box-shadow: inset 0 0 14px rgba(192, 132, 252, 0.45) !important;
+    }
+    .comm-stage[data-theme="zackry"] .name-plate {
+      background: #2c1b54 !important;
+      border-color: #ffcd75 !important;
+    }
+    .comm-stage[data-theme="zackry"] .speech-box {
+      background: #120b24 !important;
+      border-color: #e9d5ff !important;
     }
 
-    .dev-outfit {
-      font-family: 'VT323', monospace;
-      font-size: 16px;
-      color: #a9b4d9;
-      margin-top: 4px;
-      line-height: 1.2;
+    /* ------------------------------------------------------------
+       2. RAFFA — ORBIT TENANG
+    ------------------------------------------------------------ */
+    .comm-stage[data-theme="raffa"] {
+      color: #73eff7;
+      background:
+        linear-gradient(rgba(115, 239, 247, 0.05) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(115, 239, 247, 0.05) 1px, transparent 1px),
+        linear-gradient(160deg, #0d2236 0%, #153652 55%, #091726 100%) !important;
+      background-size: 18px 18px, 18px 18px, 100% 100% !important;
+      border-color: #73eff7 !important;
+      box-shadow: 0 0 0 4px #141013, 0 0 28px rgba(115, 239, 247, 0.28) !important;
+    }
+    .comm-stage[data-theme="raffa"] .obs-window {
+      border-color: #38b764 !important;
+      box-shadow: inset 0 0 14px rgba(56, 183, 100, 0.35) !important;
+    }
+    .comm-stage[data-theme="raffa"] .name-plate {
+      background: #102e47 !important;
+      border-color: #73eff7 !important;
+    }
+    .comm-stage[data-theme="raffa"] .speech-box {
+      background: #081624 !important;
+      border-color: #73eff7 !important;
     }
 
-    .dev-talk {
-      margin-top: 8px;
+    /* ------------------------------------------------------------
+       3. ZAZMI — PUJANGGA BINTANG
+    ------------------------------------------------------------ */
+    .comm-stage[data-theme="zazmi"] {
+      color: #a7f070;
+      background:
+        radial-gradient(circle at 25% 25%, rgba(56, 183, 100, 0.16), transparent 45%),
+        linear-gradient(160deg, #0f2622 0%, #173b34 55%, #0a1916 100%) !important;
+      border-color: #a7f070 !important;
+      box-shadow: 0 0 0 4px #141013, 0 0 26px rgba(167, 240, 112, 0.28) !important;
+    }
+    .comm-stage[data-theme="zazmi"] .obs-window {
+      border-color: #a7f070 !important;
+      box-shadow: inset 0 0 14px rgba(167, 240, 112, 0.3) !important;
+    }
+    .comm-stage[data-theme="zazmi"] .name-plate {
+      background: #12332c !important;
+      border-color: #a7f070 !important;
+    }
+    .comm-stage[data-theme="zazmi"] .speech-box {
+      background: #091a16 !important;
+      border-color: #fef08a !important;
+    }
+
+    /* ------------------------------------------------------------
+       4. RAIN — SUPERNOVA BEBAS
+    ------------------------------------------------------------ */
+    .comm-stage[data-theme="rain"] {
+      color: #ef7d57;
+      background:
+        repeating-linear-gradient(
+          -45deg,
+          rgba(239, 125, 87, 0.06) 0px,
+          rgba(239, 125, 87, 0.06) 8px,
+          transparent 8px,
+          transparent 16px
+        ),
+        linear-gradient(160deg, #2e0f1b 0%, #471525 55%, #1a080f 100%) !important;
+      border-color: #ef7d57 !important;
+      box-shadow: 0 0 0 4px #141013, 0 0 30px rgba(239, 125, 87, 0.42) !important;
+    }
+    .comm-stage[data-theme="rain"] .obs-window {
+      border-color: #ffcd75 !important;
+      box-shadow: inset 0 0 16px rgba(239, 125, 87, 0.5) !important;
+    }
+    .comm-stage[data-theme="rain"] .name-plate {
+      background: #3d1220 !important;
+      border-color: #ef7d57 !important;
+    }
+    .comm-stage[data-theme="rain"] .speech-box {
+      background: #17070c !important;
+      border-color: #ef7d57 !important;
+    }
+
+    /* ===== SYSTEM BLUEPRINT // VS CODE SOURCE ===== */
+    .blueprint-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 14px 0 0;
+    }
+
+    .bp-tab {
+      font-family: 'Press Start 2P', monospace;
+      font-size: 0.6rem;
+      padding: 8px 11px;
+      background: #141013;
+      color: #a0a8c0;
+      border: 3px solid #333c57;
+      border-bottom: none;
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s;
+    }
+
+    .bp-tab:hover {
+      background: #222842;
+      color: #f4f4f4;
+    }
+
+    .bp-tab.active {
+      background: #29366f;
+      color: #ffcd75;
+      border-color: #ffcd75;
+    }
+
+    .bp-terminal {
+      border: 3px solid #ffcd75;
+      background: #0f111a;
+      box-shadow: 5px 5px 0 #141013;
+    }
+
+    .bp-topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 9px 12px;
+      background: #1a1c2c;
+      border-bottom: 3px solid #333c57;
+    }
+
+    .bp-file-meta {
       font-family: 'Silkscreen', monospace;
-      font-size: 10px;
-      color: #38b764;
-      animation: blink 1s steps(1) infinite;
+      font-size: 0.78rem;
+      color: #73eff7;
     }
 
-    .zoom-hint {
-      font-family: 'Silkscreen', monospace;
-      font-size: 11px;
-      color: #9be0ff;
-      margin-bottom: 6px;
+    .bp-copy-btn {
+      font-family: 'Press Start 2P', monospace;
+      font-size: 0.58rem;
+      padding: 6px 10px;
+      background: #38b764;
+      color: #141013;
+      border: 2px solid #f4f4f4;
+      box-shadow: 2px 2px 0 #141013;
+      cursor: pointer;
     }
 
-    @media (prefers-reduced-motion: reduce) {
-      .dev-talk, .dev-card:hover .dev-canvas { animation: none; }
+    .bp-copy-btn:hover {
+      background: #a7f070;
+    }
+
+    .bp-code-wrap {
+      max-height: 380px;
+      overflow: auto;
+      padding: 14px;
+      background: #0d0f17;
+    }
+
+    .bp-code-wrap pre {
+      margin: 0;
+      font-family: 'Consolas', 'Courier New', monospace;
+      font-size: 0.86rem;
+      line-height: 1.45;
+      color: #e2e8f0;
+      tab-size: 4;
+      white-space: pre;
     }
   </style>
 </head>
 <body>
-  <div id="crt-screen" class="crt-overlay" aria-hidden="true"></div>
-  <div id="toast" class="toast hidden" role="status"><span id="toast-text"></span></div>
+  <div class="crt-scanlines" aria-hidden="true"></div>
 
   <div class="container">
-    <header class="hud">
-      <div class="header-left">
-        <a href="{{ url_for('menu_awal') }}" class="btn btn-secondary" id="btn-back" title="Kembali ke Menu Utama">&#8592;</a>
-        <div>
-          <h1>ABOUT US</h1>
-          <p><strong>Stellar Temperature Classifier (A07)</strong> &mdash; Fisika UPI</p>
-        </div>
+    <!-- HEADER -->
+    <header class="header">
+      <div class="header-top">
+        <a href="{{ url_for('menu_awal') }}" class="btn btn-secondary nav-btn" id="btn-back-menu">&#9664; MENU</a>
+        <div class="header-badge">A07 &bull; CREW &amp; SYSTEM INFO</div>
       </div>
-      <div class="hud-right">
-        <button type="button" class="toggle" id="btn-crt">CRT: <span id="crt-label">ON</span></button>
-        <button type="button" class="toggle" id="btn-sfx">SFX: <span id="sfx-label">ON</span></button>
-      </div>
+      <h1>ABOUT US</h1>
+      <p class="subtitle">TIM LINGKARAN EMAS &bull; PROGRAM STUDI FISIKA UPI</p>
     </header>
 
-    <p class="section-tag">// INFORMASI SISTEM</p>
-
-    <div class="rpg-cream control-box" style="margin-bottom: 20px;">
-      <h3>TENTANG APLIKASI</h3>
-      <p style="line-height: 1.6; margin-bottom: 14px;">
-        <strong>Stellar Temperature Classifier (A07)</strong> adalah aplikasi web klasifikasi kelas spektral dan fase evolusi bintang berdasarkan <strong>Hukum Pergeseran Wien</strong>, <strong>Klasifikasi Harvard</strong>, dan <strong>Random Forest</strong>.
+    <!-- PENJELASAN APLIKASI -->
+    <section class="card">
+      <h2 class="section-title">&#9733; MISSION BRIEFING: STELLAR CLASSIFIER</h2>
+      <p class="about-lead">
+        <strong>{{ JUDUL }}</strong> (<em>{{ NAMA_APP }}, {{ KODE }}</em>) adalah aplikasi web edukasi dan komputasi astrofisika bergaya retro 16-bit yang dirancang untuk mengklasifikasikan kelas spektral serta fase evolusi bintang berdasarkan parameter fisisnya.
       </p>
-      <ul class="retro-list">
-        <li><strong>Program Studi:</strong> Fisika &mdash; Universitas Pendidikan Indonesia (UPI)</li>
-        <li><strong>Dataset:</strong> HYG Database v4.2 / Stars.csv</li>
-      </ul>
-    </div>
 
-    <div class="rpg-window table-panel" style="margin-bottom: 20px;">
-      <h3 style="color:var(--yellow);border-color:#000">TIM PENGEMBANG (LINGKARAN EMAS)</h3>
-      <div style="padding: 16px;">
-        <p class="zoom-hint">&#9733; Klik kartu karakter untuk membuka dialog 16-bit tiap anggota:</p>
-
-        <div class="dev-grid">
-          <!-- 1. ZACKRY -->
-          <div class="dev-card" data-member="0" style="--accent:#ffcd75" tabindex="0" role="button" aria-label="Ngobrol dengan Zackry">
-            <span class="dev-badge">PLAYER 01</span>
-            <div class="sprite-stage"><canvas id="sprite-zackry" class="dev-canvas" width="96" height="120"></canvas></div>
-            <div class="dev-name">Muhammad Zackry Hauzan</div>
-            <div class="dev-nick">&ldquo;Zackry&rdquo; &bull; Seni Sunda</div>
-            <div class="dev-nim">NIM: 2601899</div>
-            <div class="dev-origin">&#9873; Asal: Sukabumi</div>
-            <div class="dev-outfit">Iket Sunda, Kemeja Navy &amp; Suling</div>
-            <div class="dev-talk">&#9654; TEKAN UNTUK NGOBROL</div>
-          </div>
-
-          <!-- 2. RAFFA -->
-          <div class="dev-card" data-member="1" style="--accent:#41a6f6" tabindex="0" role="button" aria-label="Ngobrol dengan Raffa">
-            <span class="dev-badge">PLAYER 02</span>
-            <div class="sprite-stage"><canvas id="sprite-raffa" class="dev-canvas" width="96" height="120"></canvas></div>
-            <div class="dev-name">Raffa Ahmad Alvaro</div>
-            <div class="dev-nick">&ldquo;Raffa&rdquo; &bull; Pemalas Santai</div>
-            <div class="dev-nim">NIM: 2601773</div>
-            <div class="dev-origin">&#9873; Asal: Cianjur</div>
-            <div class="dev-outfit">Kemeja Krem &amp; Mode Hemat Energi</div>
-            <div class="dev-talk">&#9654; TEKAN UNTUK NGOBROL</div>
-          </div>
-
-          <!-- 3. RAIN -->
-          <div class="dev-card" data-member="2" style="--accent:#ef7d57" tabindex="0" role="button" aria-label="Ngobrol dengan Rain">
-            <span class="dev-badge">PLAYER 03</span>
-            <div class="sprite-stage"><canvas id="sprite-rain" class="dev-canvas" width="96" height="120"></canvas></div>
-            <div class="dev-name">Rain Marcel Abhivanza</div>
-            <div class="dev-nick">&ldquo;Rain&rdquo; &bull; Suka Rokok</div>
-            <div class="dev-nim">NIM: 2608105</div>
-            <div class="dev-origin">&#9873; Asal: Cianjur</div>
-            <div class="dev-outfit">Kemeja Biru Muda &amp; Sebats Santai</div>
-            <div class="dev-talk">&#9654; TEKAN UNTUK NGOBROL</div>
-          </div>
-
-          <!-- 4. MUGNI (JASMI) -->
-          <div class="dev-card" data-member="3" style="--accent:#b13e53" tabindex="0" role="button" aria-label="Ngobrol dengan Jasmi">
-            <span class="dev-badge">PLAYER 04</span>
-            <div class="sprite-stage"><canvas id="sprite-mugni" class="dev-canvas" width="96" height="120"></canvas></div>
-            <div class="dev-name">Mugni Hikamul Zazmi</div>
-            <div class="dev-nick">&ldquo;Jasmi&rdquo; &bull; Rebel Seniman</div>
-            <div class="dev-nim">NIM: 2602146</div>
-            <div class="dev-origin">&#9873; Asal: Cianjur</div>
-            <div class="dev-outfit">Kemeja Kotak-kotak &amp; Kuas Cat</div>
-            <div class="dev-talk">&#9654; TEKAN UNTUK NGOBROL</div>
-          </div>
+      <div class="about-grid">
+        <div class="info-box">
+          <h3>01. HUKUM PERGESERAN WIEN</h3>
+          <p>Menghitung panjang gelombang puncak emisi (&lambda;<sub>max</sub>) dari suhu permukaan efektif bintang menggunakan konstanta Wien <code>b = 2,8978 &times; 10&#8315;&#179; m&middot;K</code>.</p>
         </div>
-
-        <div class="btn-group" style="margin-top: 22px;">
-          <a href="{{ url_for('index') }}" class="btn" id="btn-play">&#9654; MULAI SCAN BINTANG</a>
-          <a href="{{ url_for('menu_awal') }}" class="btn btn-secondary" id="btn-menu">&#8592; KEMBALI KE MENU</a>
+        <div class="info-box">
+          <h3>02. KLASIFIKASI HARVARD (O&ndash;M)</h3>
+          <p>Memetakan temperatur efektif (Kelvin) ke dalam tujuh kelas spektral standar astrofisika (O, B, A, F, G, K, M) beserta karakteristik warna dan garis serapannya.</p>
+        </div>
+        <div class="info-box">
+          <h3>03. RANDOM FOREST ML</h3>
+          <p>Melatih model <em>Random Forest Classifier</em> pada dataset bintang HYG v4.2 untuk memprediksi fase evolusi bintang mulai dari katai hingga hiperraksasa.</p>
         </div>
       </div>
-    </div>
+    </section>
 
-    <p class="footer-note">STELLAR CLASSIFIER A07 &copy; 1994-2026 &mdash; FISIKA UPI</p>
-  </div>
-
-  <!-- ===== LAYAR DIALOG 16-BIT RPG ===== -->
-  <div id="rpg-dlg" class="rpg-dlg" role="dialog" aria-modal="true" aria-label="Dialog anggota tim" aria-hidden="true">
-    <canvas id="dlg-stars" class="dlg-stars" aria-hidden="true"></canvas>
-
-    <div class="dlg-shell">
-      <!-- Bar Atas Arcade -->
-      <div class="dlg-topbar">
-        <div class="dlg-title-pill">
-          <span class="dlg-led"></span>
-          <span id="dlg-slot">PLAYER 01 / 04</span>
-        </div>
-        <div class="dlg-nav">
-          <button type="button" class="dlg-btn" id="dlg-prev" aria-label="Anggota sebelumnya">&#9664; PREV</button>
-          <button type="button" class="dlg-btn" id="dlg-next-m" aria-label="Anggota berikutnya">NEXT &#9654;</button>
-          <button type="button" class="dlg-btn dlg-btn-close" id="dlg-close" aria-label="Tutup">ESC [X]</button>
-        </div>
+    <!-- DAFTAR ANGGOTA TIM -->
+    <section class="card">
+      <div class="roster-header">
+        <h2 class="section-title">&#9876; SQUAD ROSTER &mdash; KELOMPOK LINGKARAN EMAS</h2>
+        <span class="roster-hint">&#9654; KLIK KARTU ANGGOTA UNTUK MEMBUKA COMM-LINK</span>
       </div>
 
-      <!-- Konten Utama: Status & Sprite di Kiri, Dialog & Pilihan di Kanan -->
-      <div class="dlg-main">
-        <!-- Kartu Karakter -->
-        <div class="dlg-char-panel">
-          <div class="dlg-class-tag" id="dlg-archetype">BARAYA SUNDA</div>
-          <div class="dlg-stage">
-            <canvas id="dlg-canvas" width="288" height="360"></canvas>
-            <div class="dlg-fx" id="dlg-fx" aria-hidden="true"></div>
-          </div>
-          <div class="dlg-stats">
-            <div class="dlg-stat-row"><span>NIM</span><strong id="dlg-nim">2601899</strong></div>
-            <div class="dlg-stat-row"><span>ASAL</span><strong id="dlg-asal">Sukabumi</strong></div>
-            <div class="dlg-stat-row"><span>VIBE</span><strong id="dlg-vibe">Kesenian Sunda</strong></div>
-            <div class="dlg-bar-wrap">
-              <div class="dlg-bar-label"><span>ENERGY</span><span id="dlg-en-val">95%</span></div>
-              <div class="dlg-bar"><div class="dlg-bar-fill" id="dlg-en-bar" style="width:95%"></div></div>
+      <div class="team-grid">
+        <!-- ZACKRY -->
+        <button type="button" class="member-card" data-member="zackry" aria-label="Buka dialog dengan Muhammad Zackry Hauzan">
+          <div class="member-top">
+            <canvas class="mini-sprite" data-sprite="zackry" width="24" height="30"></canvas>
+            <div class="member-badge-col">
+              <span class="class-tag tag-lead">SYS-ARTIST</span>
+              <span class="nim-tag">NIM 2601899</span>
             </div>
           </div>
+          <h3 class="member-name">Muhammad Zackry Hauzan</h3>
+          <p class="member-origin">&#10022; Estetika Kosmos</p>
+          <p class="member-role">Arsitek Sistem, Backend Flask &amp; UI/Audio Seni 16-Bit</p>
+          <div class="member-footer">
+            <span class="talk-cta">[ KLIK UNTUK BICARA ]</span>
+          </div>
+        </button>
+
+        <!-- RAFFA -->
+        <button type="button" class="member-card" data-member="raffa" aria-label="Buka dialog dengan Raffa Ahmad Alvaro">
+          <div class="member-top">
+            <canvas class="mini-sprite" data-sprite="raffa" width="24" height="30"></canvas>
+            <div class="member-badge-col">
+              <span class="class-tag tag-astro">CHILL-ASTRO</span>
+              <span class="nim-tag">NIM 2601773</span>
+            </div>
+          </div>
+          <h3 class="member-name">Raffa Ahmad Alvaro</h3>
+          <p class="member-origin">&#10022; Orbit Tenang</p>
+          <p class="member-role">Pemodelan Fisika Bintang &amp; Klasifikasi Spektral</p>
+          <div class="member-footer">
+            <span class="talk-cta">[ KLIK UNTUK BICARA ]</span>
+          </div>
+        </button>
+
+        <!-- ZAZMI -->
+        <button type="button" class="member-card" data-member="zazmi" aria-label="Buka dialog dengan Mugni Hikamul Zazmi">
+          <div class="member-top">
+            <canvas class="mini-sprite" data-sprite="zazmi" width="24" height="30"></canvas>
+            <div class="member-badge-col">
+              <span class="class-tag tag-ml">POET-ML</span>
+              <span class="nim-tag">NIM 2602146</span>
+            </div>
+          </div>
+          <h3 class="member-name">Mugni Hikamul Zazmi</h3>
+          <p class="member-origin">&#10022; Pujangga Bintang</p>
+          <p class="member-role">Pipeline Dataset HYG &amp; Evaluasi Random Forest</p>
+          <div class="member-footer">
+            <span class="talk-cta">[ KLIK UNTUK BICARA ]</span>
+          </div>
+        </button>
+
+        <!-- RAIN -->
+        <button type="button" class="member-card" data-member="rain" aria-label="Buka dialog dengan Rain Marcel Abhivanza">
+          <div class="member-top">
+            <canvas class="mini-sprite" data-sprite="rain" width="24" height="30"></canvas>
+            <div class="member-badge-col">
+              <span class="class-tag tag-ui">PUNK-QA</span>
+              <span class="nim-tag">NIM 2608105</span>
+            </div>
+          </div>
+          <h3 class="member-name">Rain Marcel Abhivanza</h3>
+          <p class="member-origin">&#10022; Supernova Bebas</p>
+          <p class="member-role">Validasi Kalkulasi, Dokumentasi &amp; Pengujian Sistem</p>
+          <div class="member-footer">
+            <span class="talk-cta">[ KLIK UNTUK BICARA ]</span>
+          </div>
+        </button>
+      </div>
+    </section>
+
+    <!-- DUKUNGAN & SUPPORT PENGUNJUNG VIA QRIS -->
+    <section class="card qris-support-card" id="dukungan-qris">
+      <h2 class="section-title">&#128150; SUPPORT &amp; DUKUNGAN PENGUNJUNG (QRIS)</h2>
+      <div class="qris-support-grid">
+        <div class="qris-box-frame">
+          <img
+            src="{{ url_for('static', filename='css/images/dukungan.jpeg') }}"
+            alt="QRIS Dukungan ZAZMI - NMID ID1026513987168"
+            id="qris-thumb-img"
+            title="Klik untuk memperbesar QRIS"
+          >
+          <div class="qris-frame-sub">
+            ZAZMI &bull; A01<br>
+            NMID: ID1026513987168
+          </div>
         </div>
 
-        <!-- Kotak Dialog + Pilihan Pertanyaan -->
-        <div class="dlg-right">
-          <div class="dlg-box" id="dlg-box">
-            <div class="dlg-speaker" id="dlg-name">Zackry</div>
-            <div class="dlg-fullname" id="dlg-fullname">Muhammad Zackry Hauzan</div>
-            <div class="dlg-text" id="dlg-text"></div>
-            <span class="dlg-arrow" id="dlg-arrow">&#9660;</span>
+        <div>
+          <p class="qris-support-desc">
+            Kalau aplikasi <strong>{{ JUDUL }}</strong> ini membantu kegiatan belajar, praktikum, atau eksperimen astrofisika kamu, kamu bisa kirimkan dukungan seikhlasnya lewat <strong>QRIS</strong>. Dukunganmu sangat berarti untuk pengembangan fitur dan pemeliharaan proyek.
+          </p>
+
+          <div class="qris-meta-panel">
+            <div>MERCHANT: <strong>ZAZMI</strong> (TERMINAL: <strong>A01</strong>)</div>
+            <div>NMID: <strong id="qris-nmid-code">ID1026513987168</strong></div>
+            <div>CHANNEL: <strong>QRIS NASIONAL (E-WALLET &amp; M-BANKING)</strong></div>
           </div>
 
-          <div class="dlg-choices-wrap">
-            <div class="dlg-choices-head">&#9733; PILIH TOPIK OBROLAN:</div>
-            <div class="dlg-choices" id="dlg-choices"></div>
+          <div class="qris-btn-row">
+            <button type="button" class="qris-btn-primary" id="btn-open-qris">&#128269; PERBESAR QRIS</button>
+            <button type="button" class="qris-btn-secondary" id="btn-copy-qris-nmid">&#128203; SALIN NMID</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CREDIT & DATASET -->
+    <section class="card">
+      <h2 class="section-title">&#128225; CREDITS &amp; DATA ATTRIBUTION</h2>
+      <p class="credit-text">
+        Dataset bintang diolah dari <strong>HYG Database v4.2</strong> (<em>astronexus.com/hyg</em>, lisensi CC BY-SA 4.0) yang menggabungkan katalog Hipparcos, Yale Bright Star, dan Gliese. Dibangun menggunakan Python, Flask, Scikit-Learn, Pandas, dan Chart.js.
+      </p>
+    </section>
+
+    <!-- SYSTEM BLUEPRINT // VS CODE SOURCE -->
+    <section class="card">
+      <h2 class="section-title">&#128187; SYSTEM BLUEPRINT // VS CODE SOURCE</h2>
+      <p class="blueprint-desc">
+        Pilih tab berkas di bawah untuk memeriksa kode sumber asli proyek yang ditulis di Visual Studio Code secara langsung.
+      </p>
+
+      <div class="blueprint-tabs" id="blueprint-tabs"></div>
+
+      <div class="bp-terminal">
+        <div class="bp-topbar">
+          <span class="bp-file-meta" id="bp-file-meta">Memuat berkas dari VS Code...</span>
+          <button type="button" class="bp-copy-btn" id="bp-copy-btn">&#128203; SALIN KODE</button>
+        </div>
+        <div class="bp-code-wrap">
+          <pre><code id="bp-code-display">Menghubungkan ke server Flask...</code></pre>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- MODAL ZOOM QRIS -->
+  <div class="qris-modal-backdrop" id="qris-modal" role="dialog" aria-modal="true" aria-labelledby="qris-modal-label">
+    <div class="qris-modal-box">
+      <p id="qris-modal-label">SCAN QRIS &mdash; ZAZMI (ID1026513987168)</p>
+      <img src="{{ url_for('static', filename='css/images/dukungan.jpeg') }}" alt="QRIS ZAZMI diperbesar">
+      <button type="button" class="qris-btn-secondary" id="btn-close-qris">TUTUP [ESC]</button>
+    </div>
+  </div>
+
+  <!-- MODAL COMM-LINK VISUAL NOVEL -->
+  <div id="comm-overlay" class="comm-overlay" hidden role="dialog" aria-modal="true" aria-labelledby="comm-char-name">
+    <div class="comm-stage" id="comm-stage" data-theme="zackry">
+      <!-- Ornamen Bingkai Sudut Mekanis -->
+      <div class="stage-ornament-layer" aria-hidden="true">
+        <span class="corner-bracket cb-tl"></span>
+        <span class="corner-bracket cb-tr"></span>
+        <span class="corner-bracket cb-bl"></span>
+        <span class="corner-bracket cb-br"></span>
+      </div>
+
+      <!-- Tombol Navigasi Terkunci di Pojok Kanan Atas -->
+      <div class="comm-top-controls">
+        <button type="button" class="comm-nav-btn" id="btn-prev-char" title="Anggota Sebelumnya (Panah Kiri)">&#9664; PREV</button>
+        <button type="button" class="comm-nav-btn" id="btn-next-char" title="Anggota Berikutnya (Panah Kanan)">NEXT &#9654;</button>
+        <button type="button" class="comm-close-btn" id="btn-close-comm" title="Tutup Dialog (Esc)">&#10006; TUTUP</button>
+      </div>
+
+      <!-- Badge Status Karakter di Ruang Kosong Kanan Atas -->
+      <div class="char-status-banner" aria-hidden="true">
+        <span class="status-led"></span>
+        <span id="char-status-text">ATELIER CANVAS // ESTETIKA KOSMOS</span>
+      </div>
+
+      <!-- Jendela Observasi Animasi -->
+      <div class="obs-backdrop" aria-hidden="true">
+        <div class="obs-window">
+          <canvas id="obs-scene-canvas" width="160" height="96"></canvas>
+        </div>
+      </div>
+
+      <div class="portrait-wrap" id="portrait-wrap">
+        <div class="emote-bubble" id="emote-bubble" hidden>&#9733;</div>
+        <canvas id="portrait-canvas" width="48" height="64"></canvas>
+      </div>
+
+      <div class="dialogue-hud">
+        <div class="name-plate">
+          <span class="name-dot"></span>
+          <span id="comm-char-name">Zackry</span>
+          <span class="name-sub" id="comm-char-nim">2601899</span>
+        </div>
+
+        <div class="speech-box" id="speech-box" title="Klik untuk mempercepat teks">
+          <p id="speech-text" class="speech-text"></p>
+          <span id="speech-cursor" class="speech-cursor">&#9660;</span>
+        </div>
+
+        <div class="hud-bottom-row">
+          <div class="topic-buttons" id="topic-buttons">
+            <button type="button" class="topic-btn btn-yes" data-topic="project">PERAN &amp; PROYEK</button>
+            <button type="button" class="topic-btn btn-info" data-topic="physics">FAKTA BINTANG</button>
+            <button type="button" class="topic-btn btn-campus" data-topic="persona">KARAKTER &amp; GAYA</button>
           </div>
 
-          <div class="dlg-keys" aria-hidden="true">
-            <span><kbd>1</kbd><kbd>2</kbd><kbd>3</kbd> TANYA</span>
-            <span><kbd>&#9650;</kbd><kbd>&#9660;</kbd> PILIH</span>
-            <span><kbd>&#9664;</kbd><kbd>&#9654;</kbd> GANTI PLAYER</span>
-            <span><kbd>ESC</kbd> KELUAR</span>
+          <div class="affinity-box" title="Resonansi Tim A07">
+            <span class="affinity-label" id="affinity-label">Resonansi: Zackry</span>
+            <div class="star-meter" id="star-meter" aria-label="Tingkat kedekatan tim"></div>
           </div>
         </div>
       </div>
@@ -298,663 +712,931 @@
   </div>
 
   <script>
-    (function () {
-      "use strict";
-      const $ = (id) => document.getElementById(id);
-      let audioCtx = null;
-      let sfxOn = localStorage.getItem("sfxOn") !== "false";
-
-      /* ===== AUDIO 8-BIT ===== */
-      function tone(freq, type, dur, vol, slideTo) {
-        if (!sfxOn) return;
+    // ===== 1. AUDIO 8-BIT WEB AUDIO API =====
+    const SFX = (() => {
+      let ctx = null;
+      function getCtx() {
+        if (!ctx) ctx = new (window.AudioContext || window.webkitAudioContext)();
+        if (ctx.state === "suspended") ctx.resume();
+        return ctx;
+      }
+      function tone(freq, dur, type = "square", vol = 0.05) {
+        if (localStorage.getItem("stellar_a07_bgm_enabled") === "0") return;
         try {
-          const AC = window.AudioContext || window.webkitAudioContext;
-          audioCtx = audioCtx || new AC();
-          if (audioCtx.state === "suspended") audioCtx.resume();
-          const t = audioCtx.currentTime;
-          const osc = audioCtx.createOscillator();
-          const gain = audioCtx.createGain();
-          osc.type = type || "square";
-          osc.frequency.setValueAtTime(freq, t);
-          if (slideTo) osc.frequency.exponentialRampToValueAtTime(slideTo, t + dur);
-          gain.gain.setValueAtTime(vol || 0.06, t);
-          gain.gain.exponentialRampToValueAtTime(0.001, t + dur);
+          const c = getCtx();
+          if (c.state !== "running") return;
+          const osc = c.createOscillator();
+          const gain = c.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, c.currentTime);
+          gain.gain.setValueAtTime(vol, c.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, c.currentTime + dur);
           osc.connect(gain);
-          gain.connect(audioCtx.destination);
+          gain.connect(c.destination);
           osc.start();
-          osc.stop(t + dur);
+          osc.stop(c.currentTime + dur);
+        } catch (e) {}
+      }
+      return {
+        blip: () => tone(520, 0.05, "square", 0.03),
+        open: () => { tone(440, 0.08); setTimeout(() => tone(660, 0.12), 70); },
+        happy: () => {
+          tone(587, 0.08);
+          setTimeout(() => tone(784, 0.08), 75);
+          setTimeout(() => tone(1046, 0.16), 150);
+        },
+        close: () => { tone(420, 0.08); setTimeout(() => tone(280, 0.12), 70); }
+      };
+    })();
+
+    // ===== 1B. KONTROL MODAL & SALIN NMID QRIS =====
+    (function initQrisSupport() {
+      const qrisModal = document.getElementById("qris-modal");
+      const thumbImg = document.getElementById("qris-thumb-img");
+      const btnOpen = document.getElementById("btn-open-qris");
+      const btnClose = document.getElementById("btn-close-qris");
+      const btnCopy = document.getElementById("btn-copy-qris-nmid");
+
+      if (!qrisModal) return;
+
+      function openQris() {
+        qrisModal.classList.add("open");
+        SFX.open();
+      }
+
+      function closeQris() {
+        qrisModal.classList.remove("open");
+        SFX.close();
+      }
+
+      if (thumbImg) thumbImg.addEventListener("click", openQris);
+      if (btnOpen) btnOpen.addEventListener("click", openQris);
+      if (btnClose) btnClose.addEventListener("click", closeQris);
+
+      qrisModal.addEventListener("click", (e) => {
+        if (e.target === qrisModal) closeQris();
+      });
+
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape" && qrisModal.classList.contains("open")) {
+          closeQris();
+        }
+      });
+
+      if (btnCopy) {
+        btnCopy.addEventListener("click", async () => {
+          const nmid = "ID1026513987168";
+          try {
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+              await navigator.clipboard.writeText(nmid);
+            }
+          } catch (e) {}
+          SFX.happy();
+          const old = btnCopy.innerHTML;
+          btnCopy.innerHTML = "&#10004; NMID TERSALIN!";
+          setTimeout(() => { btnCopy.innerHTML = old; }, 1500);
+        });
+      }
+    })();
+
+    // ===== 2. DATA KARAKTER, ORNAMEN & DIALOG =====
+    const CREW_ORDER = ["zackry", "raffa", "zazmi", "rain"];
+    const CREW_DATA = {
+      zackry: {
+        shortName: "Zackry",
+        fullName: "Muhammad Zackry Hauzan",
+        nim: "2601899",
+        statusBanner: "ATELIER CANVAS // ESTETIKA KOSMOS",
+        emote: "&#10022;",
+        affinity: 3,
+        greeting: "Halo! Aku Zackry. Buatku, fisika bintang itu karya seni semesta yang paling megah untuk dilukis ulang jadi piksel!",
+        topics: {
+          project: "Aku meracik arsitektur Flask, visual piksel 16-bit, dan nada synthesizer 8-bit supaya belajar klasifikasi spektral terasa seperti menikmati pertunjukan seni interaktif!",
+          physics: "Spektrum warna bintang dari merah M sampai biru O itu persis seperti palet cat pelukis—bedanya, 'kuas' yang menentukan warnanya adalah suhu ribuan Kelvin lewat Hukum Wien!",
+          persona: "Sebagai penikmat estetika kosmos, aku percaya sains nggak harus kaku. Musik, seni visual, dan kode program punya irama yang sama kalau dikerjakan pakai rasa!"
+        }
+      },
+      raffa: {
+        shortName: "Raffa",
+        fullName: "Raffa Ahmad Alvaro",
+        nim: "2601773",
+        statusBanner: "ORBITAL RADAR // STATUS: STEADY",
+        emote: "&#9790;",
+        affinity: 3,
+        greeting: "Yoo, santai aja bro... Aku Raffa. Tarik napas dulu, abis itu ayo kita cek suhu sama spektrum bintang pelan-pelan.",
+        topics: {
+          project: "Kerjaanku simpel tapi krusial: mastiin rumus Hukum Pergeseran Wien dan pembagian kelas Harvard O sampai M jalan mulus tanpa bikin kepala panas.",
+          physics: "Matahari kita itu bintang kelas G yang santai banget suhunya, sekitar 5.772 K—nggak terlalu ekstrem panas kayak kelas O, pas banget buat bikin Bumi nyaman.",
+          persona: "Prinsipku waktu ngoding sama ngerjain tugas fisika: tetap di orbit yang tenang, jangan panik kalau ketemu error, baca pelan-pelan, pasti beres kok!"
+        }
+      },
+      zazmi: {
+        shortName: "Zazmi",
+        fullName: "Mugni Hikamul Zazmi",
+        nim: "2602146",
+        statusBanner: "ARCHIVE SANCTUM // PUJANGGA BINTANG",
+        emote: "&#10023;",
+        affinity: 3,
+        greeting: "Salam hangat... Aku Zazmi. Di balik deretan angka katalog bintang, selalu ada bait puisi sunyi yang ditulis alam semesta.",
+        topics: {
+          project: "Aku merangkai ribuan baris data dari HYG Database v4.2 menjadi Stars.csv, lalu melatih Random Forest agar mesin mampu membaca kisah evolusi tiap bintang.",
+          physics: "Setiap bintang punya riwayat hidup layaknya roman panjang—lahir dari kabut nebula, bersinar di deret utama, hingga meredup menjadi katai putih yang tenang.",
+          persona: "Bagi seorang pujangga bintang, rumus fisika adalah puisi yang ditulis dalam bahasa matematika; singkat padat, namun maknanya melampaui ruang dan waktu."
+        }
+      },
+      rain: {
+        shortName: "Rain",
+        fullName: "Rain Marcel Abhivanza",
+        nim: "2608105",
+        statusBanner: "SUPERNOVA CORE // OVERDRIVE MODE",
+        emote: "&#9889;",
+        affinity: 3,
+        greeting: "Oi! Gue Rain! Nggak usah basa-basi terlalu panjang, langsung hajar dan uji semua fitur scanner bintang ini sampai tuntas!",
+        topics: {
+          project: "Tugas gue ngebongkar dan nguji semua celah perhitungan aplikasi ini! Dari input suhu ekstrem sampai dokumentasi tim, semuanya gue pastikan solid tanpa kompromi.",
+          physics: "Bintang katai merah kelas M itu jiwa rebel-nya galaksi—kecil, suhunya di bawah 3.700 K, nggak butuh sorotan terang, tapi jumlahnya mendominasi seluruh Bima Sakti!",
+          persona: "Gaya supernova bebas buat gue artinya berani beda, penuh energi, dan jujur sama karya sendiri—persis kayak tampilan retro 16-bit kelompok kita yang nolak template pasaran!"
+        }
+      }
+    };
+
+    // ===== 3. RENDERER SPRITE PIXEL ART =====
+    const CHAR_STYLE = {
+      zackry: {
+        skin: "#f1c29b", skinShade: "#d99b72",
+        hair: "#1b1d26", hairHi: "#35394a",
+        hairStyle: "fluffy",
+        shirt: "#233663", shirtHi: "#365291", shirtDark: "#162240",
+        openShirt: false, lanyard: true, tablet: true,
+        pocketHand: false, okHand: false, rolledSleeves: false, watch: false, bracelet: false, wide: false
+      },
+      raffa: {
+        skin: "#ecc09c", skinShade: "#cf9970",
+        hair: "#181920", hairHi: "#2e3140",
+        hairStyle: "neat",
+        shirt: "#e6d8be", shirtHi: "#f5ebd8", shirtDark: "#c2b296",
+        openShirt: false, lanyard: false, tablet: false,
+        pocketHand: true, okHand: true, rolledSleeves: false, watch: false, bracelet: false, wide: false
+      },
+      zazmi: {
+        skin: "#efc19d", skinShade: "#d49a70",
+        hair: "#1a181d", hairHi: "#36313d",
+        hairStyle: "comma",
+        shirt: "#dfd1b8", shirtHi: "#efe5d1", shirtDark: "#b8a88c",
+        openShirt: true, innerShirt: "#f4f4f4", plaid: true,
+        lanyard: false, tablet: false, pocketHand: false, okHand: false, rolledSleeves: false, watch: true, bracelet: false, wide: false
+      },
+      rain: {
+        skin: "#eab992", skinShade: "#cc9268",
+        hair: "#191b22", hairHi: "#303442",
+        hairStyle: "punk",
+        shirt: "#6fa8dc", shirtHi: "#93c2ed", shirtDark: "#4a7eb0",
+        openShirt: true, innerShirt: "#e8eef5", plaid: false,
+        lanyard: false, tablet: false, pocketHand: false, okHand: false, rolledSleeves: true, watch: false, bracelet: true, wide: true
+      }
+    };
+
+    function px(ctx, x, y, w, h, color) {
+      ctx.fillStyle = color;
+      ctx.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h));
+    }
+
+    function drawMiniSprite(canvas, key, frame = 0) {
+      const ctx = canvas.getContext("2d");
+      const s = CHAR_STYLE[key];
+      const bob = frame % 2 === 1 ? 1 : 0;
+      ctx.clearRect(0, 0, 24, 30);
+
+      px(ctx, 6, 28, 12, 2, "rgba(0,0,0,0.35)");
+      px(ctx, 7, 4 + bob, 10, 9, s.skin);
+      px(ctx, 7, 11 + bob, 10, 2, s.skinShade);
+
+      if (s.hairStyle === "fluffy") {
+        px(ctx, 5, 1 + bob, 14, 5, s.hair);
+        px(ctx, 6, 0 + bob, 12, 2, s.hair);
+        px(ctx, 8, 2 + bob, 8, 1, s.hairHi);
+        px(ctx, 5, 5 + bob, 2, 3, s.hair);
+        px(ctx, 17, 5 + bob, 2, 3, s.hair);
+      } else if (s.hairStyle === "comma") {
+        px(ctx, 6, 1 + bob, 12, 4, s.hair);
+        px(ctx, 7, 2 + bob, 6, 1, s.hairHi);
+        px(ctx, 6, 4 + bob, 2, 3, s.hair);
+        px(ctx, 8, 4 + bob, 3, 2, s.hair);
+        px(ctx, 9, 6 + bob, 2, 1, s.hair);
+        px(ctx, 14, 4 + bob, 4, 2, s.hair);
+        px(ctx, 16, 5 + bob, 2, 2, s.hair);
+      } else if (s.hairStyle === "punk") {
+        px(ctx, 6, 2 + bob, 12, 4, s.hair);
+        px(ctx, 8, 0 + bob, 2, 2, s.hair);
+        px(ctx, 11, 0 + bob, 2, 2, s.hairHi);
+        px(ctx, 14, 1 + bob, 2, 2, s.hair);
+      } else {
+        px(ctx, 6, 2 + bob, 12, 4, s.hair);
+        px(ctx, 8, 2 + bob, 6, 1, s.hairHi);
+      }
+
+      px(ctx, 9, 8 + bob, 2, 2, "#141013");
+      px(ctx, 13, 8 + bob, 2, 2, "#141013");
+
+      const bw = s.wide ? 14 : 12;
+      const bx = s.wide ? 5 : 6;
+      px(ctx, bx, 13 + bob, bw, 9, s.shirt);
+      px(ctx, bx, 13 + bob, 2, 9, s.shirtHi);
+
+      if (s.openShirt) {
+        px(ctx, 10, 13 + bob, 4, 9, s.innerShirt);
+        if (s.plaid) {
+          px(ctx, 7, 15 + bob, 2, 1, s.shirtDark);
+          px(ctx, 15, 17 + bob, 2, 1, s.shirtDark);
+          px(ctx, 7, 19 + bob, 2, 1, s.shirtDark);
+        }
+      } else {
+        px(ctx, 11, 14 + bob, 1, 7, s.shirtDark);
+      }
+
+      if (s.lanyard) {
+        px(ctx, 9, 13 + bob, 1, 5, "#ef7d57");
+        px(ctx, 14, 13 + bob, 1, 5, "#ef7d57");
+        px(ctx, 11, 17 + bob, 2, 3, "#f4f4f4");
+      }
+
+      if (s.pocketHand) {
+        px(ctx, bx - 2, 14 + bob, 2, 6, s.shirtDark);
+        px(ctx, bx - 1, 19 + bob, 2, 2, s.shirtDark);
+      } else if (s.rolledSleeves) {
+        px(ctx, bx - 2, 14 + bob, 2, 3, s.shirtDark);
+        px(ctx, bx - 2, 17 + bob, 2, 1, s.shirtHi);
+        px(ctx, bx - 2, 18 + bob, 2, 4, s.skin);
+      } else {
+        px(ctx, bx - 2, 14 + bob, 2, 7, s.shirtDark);
+        px(ctx, bx - 2, 20 + bob, 2, 2, s.skin);
+      }
+
+      if (s.okHand) {
+        px(ctx, bx + bw, 14 + bob, 2, 4, s.shirtDark);
+        px(ctx, bx + bw + 1, 12 + bob, 2, 4, s.skin);
+        px(ctx, bx + bw + 1, 10 + bob, 1, 2, s.skin);
+      } else if (s.rolledSleeves) {
+        px(ctx, bx + bw, 14 + bob, 2, 3, s.shirtDark);
+        px(ctx, bx + bw, 17 + bob, 2, 1, s.shirtHi);
+        px(ctx, bx + bw, 18 + bob, 2, 4, s.skin);
+      } else {
+        px(ctx, bx + bw, 14 + bob, 2, 7, s.shirtDark);
+        px(ctx, bx + bw, 20 + bob, 2, 2, s.skin);
+      }
+
+      if (s.tablet) px(ctx, 11, 17 + bob, 6, 4, "#41a6f6");
+      if (s.watch) px(ctx, bx - 2, 19 + bob, 2, 1, "#cbd5e1");
+      if (s.bracelet) px(ctx, bx + bw, 20 + bob, 2, 1, "#7c4a2d");
+
+      px(ctx, 7, 22, 4, 6, "#161822");
+      px(ctx, 13, 22, 4, 6, "#161822");
+      px(ctx, 6, 27, 5, 2, "#0d0e14");
+      px(ctx, 13, 27, 5, 2, "#0d0e14");
+    }
+
+    function drawPortraitBust(canvas, key, state) {
+      const ctx = canvas.getContext("2d");
+      const s = CHAR_STYLE[key];
+      ctx.clearRect(0, 0, 48, 64);
+
+      const bob = state.bob ? 1 : 0;
+      const jump = state.mood === "happy" && state.bob ? -2 : 0;
+      const yOff = bob + jump;
+
+      px(ctx, 10, 12 + yOff, 28, 48, "rgba(65, 166, 246, 0.08)");
+
+      const bodyX = s.wide ? 7 : 9;
+      const bodyW = s.wide ? 34 : 30;
+      px(ctx, bodyX, 34 + yOff, bodyW, 30, s.shirt);
+      px(ctx, bodyX, 34 + yOff, 4, 30, s.shirtHi);
+      px(ctx, bodyX + bodyW - 4, 34 + yOff, 4, 30, s.shirtDark);
+
+      if (s.openShirt) {
+        px(ctx, 19, 34 + yOff, 10, 30, s.innerShirt);
+        px(ctx, 16, 34 + yOff, 3, 14, s.shirtHi);
+        px(ctx, 29, 34 + yOff, 3, 14, s.shirtHi);
+        if (s.plaid) {
+          for (let py = 38; py <= 58; py += 6) {
+            px(ctx, 10, py + yOff, 6, 1, s.shirtDark);
+            px(ctx, 32, py + yOff, 6, 1, s.shirtDark);
+          }
+          px(ctx, 13, 35 + yOff, 1, 28, s.shirtDark);
+          px(ctx, 34, 35 + yOff, 1, 28, s.shirtDark);
+        }
+      } else {
+        px(ctx, 23, 35 + yOff, 2, 29, s.shirtDark);
+        px(ctx, 23, 41 + yOff, 1, 1, "#f4f4f4");
+        px(ctx, 23, 48 + yOff, 1, 1, "#f4f4f4");
+        px(ctx, 23, 55 + yOff, 1, 1, "#f4f4f4");
+      }
+
+      if (s.lanyard) {
+        px(ctx, 17, 34 + yOff, 2, 13, "#ef7d57");
+        px(ctx, 29, 34 + yOff, 2, 13, "#ef7d57");
+        px(ctx, 20, 47 + yOff, 8, 9, "#f4f4f4");
+        px(ctx, 21, 49 + yOff, 6, 3, "#41a6f6");
+      }
+
+      px(ctx, 19, 29 + yOff, 10, 6, s.skinShade);
+      px(ctx, 20, 29 + yOff, 8, 4, s.skin);
+
+      px(ctx, 13, 10 + yOff, 22, 20, s.skin);
+      px(ctx, 15, 30 + yOff, 18, 2, s.skinShade);
+      px(ctx, 11, 19 + yOff, 2, 5, s.skinShade);
+      px(ctx, 35, 19 + yOff, 2, 5, s.skinShade);
+
+      if (s.hairStyle === "fluffy") {
+        px(ctx, 11, 3 + yOff, 26, 9, s.hair);
+        px(ctx, 14, 2 + yOff, 20, 3, s.hair);
+        px(ctx, 10, 7 + yOff, 28, 6, s.hair);
+        px(ctx, 15, 4 + yOff, 14, 2, s.hairHi);
+        px(ctx, 12, 12 + yOff, 6, 4, s.hair);
+        px(ctx, 19, 12 + yOff, 7, 3, s.hair);
+        px(ctx, 28, 12 + yOff, 8, 4, s.hair);
+      } else if (s.hairStyle === "comma") {
+        px(ctx, 12, 4 + yOff, 24, 7, s.hair);
+        px(ctx, 14, 3 + yOff, 18, 2, s.hair);
+        px(ctx, 11, 7 + yOff, 26, 5, s.hair);
+        px(ctx, 15, 5 + yOff, 10, 2, s.hairHi);
+        px(ctx, 28, 6 + yOff, 4, 1, s.hairHi);
+        px(ctx, 11, 11 + yOff, 4, 6, s.hair);
+        px(ctx, 15, 11 + yOff, 6, 4, s.hair);
+        px(ctx, 17, 15 + yOff, 5, 2, s.hair);
+        px(ctx, 19, 17 + yOff, 3, 1, s.hair);
+        px(ctx, 24, 9 + yOff, 2, 3, s.skin);
+        px(ctx, 27, 10 + yOff, 9, 3, s.hair);
+        px(ctx, 32, 12 + yOff, 5, 5, s.hair);
+      } else if (s.hairStyle === "punk") {
+        px(ctx, 12, 5 + yOff, 24, 7, s.hair);
+        px(ctx, 11, 8 + yOff, 26, 5, s.hair);
+        px(ctx, 15, 2 + yOff, 3, 3, s.hair);
+        px(ctx, 21, 1 + yOff, 4, 4, s.hairHi);
+        px(ctx, 28, 2 + yOff, 3, 3, s.hair);
+        px(ctx, 13, 12 + yOff, 4, 3, s.hair);
+        px(ctx, 30, 12 + yOff, 5, 3, s.hair);
+      } else {
+        px(ctx, 12, 5 + yOff, 24, 7, s.hair);
+        px(ctx, 11, 8 + yOff, 26, 5, s.hair);
+        px(ctx, 15, 6 + yOff, 12, 2, s.hairHi);
+        px(ctx, 13, 12 + yOff, 5, 3, s.hair);
+        px(ctx, 20, 12 + yOff, 6, 2, s.hair);
+        px(ctx, 29, 12 + yOff, 6, 3, s.hair);
+      }
+
+      px(ctx, 16, 16 + yOff, 5, 1, s.hair);
+      px(ctx, 27, 16 + yOff, 5, 1, s.hair);
+
+      if (state.mood === "happy") {
+        px(ctx, 16, 19 + yOff, 1, 1, "#141013");
+        px(ctx, 17, 18 + yOff, 3, 1, "#141013");
+        px(ctx, 20, 19 + yOff, 1, 1, "#141013");
+        px(ctx, 27, 19 + yOff, 1, 1, "#141013");
+        px(ctx, 28, 18 + yOff, 3, 1, "#141013");
+        px(ctx, 31, 19 + yOff, 1, 1, "#141013");
+        px(ctx, 15, 22 + yOff, 3, 1, "#ef7d57");
+        px(ctx, 30, 22 + yOff, 3, 1, "#ef7d57");
+      } else if (state.blink) {
+        px(ctx, 16, 20 + yOff, 5, 1, "#141013");
+        px(ctx, 27, 20 + yOff, 5, 1, "#141013");
+      } else {
+        px(ctx, 16, 18 + yOff, 4, 4, "#141013");
+        px(ctx, 17, 18 + yOff, 1, 1, "#ffffff");
+        px(ctx, 28, 18 + yOff, 4, 4, "#141013");
+        px(ctx, 29, 18 + yOff, 1, 1, "#ffffff");
+      }
+
+      if (state.mood === "happy") {
+        px(ctx, 21, 25 + yOff, 6, 3, "#b13e53");
+        px(ctx, 22, 25 + yOff, 4, 1, "#ffffff");
+      } else if (state.talking && state.mouthOpen) {
+        px(ctx, 22, 25 + yOff, 4, 3, "#8f2d3e");
+      } else {
+        px(ctx, 21, 26 + yOff, 6, 1, "#9c5a44");
+        px(ctx, 20, 25 + yOff, 1, 1, "#9c5a44");
+        px(ctx, 27, 25 + yOff, 1, 1, "#9c5a44");
+      }
+
+      if (s.tablet) {
+        px(ctx, 24, 48 + yOff, 16, 13, "#29366f");
+        px(ctx, 25, 49 + yOff, 14, 11, "#41a6f6");
+        px(ctx, 27, 51 + yOff, 4, 4, "#ffcd75");
+        px(ctx, 22, 52 + yOff, 3, 5, s.skin);
+      }
+      if (s.pocketHand) {
+        px(ctx, 7, 38 + yOff, 4, 18, s.shirtDark);
+        px(ctx, 9, 55 + yOff, 5, 9, "#161822");
+        px(ctx, 35, 36 + yOff, 5, 12, s.shirtDark);
+        px(ctx, 35, 31 + yOff, 5, 6, s.skin);
+        px(ctx, 36, 26 + yOff, 2, 5, s.skin);
+        px(ctx, 38, 32 + yOff, 3, 3, s.skinShade);
+      }
+      if (s.watch) {
+        px(ctx, 7, 46 + yOff, 5, 11, s.skin);
+        px(ctx, 7, 50 + yOff, 5, 2, "#cbd5e1");
+        px(ctx, 9, 50 + yOff, 2, 2, "#ffffff");
+      }
+      if (s.rolledSleeves) {
+        px(ctx, 4, 36 + yOff, 4, 8, s.shirtDark);
+        px(ctx, 4, 44 + yOff, 4, 2, s.shirtHi);
+        px(ctx, 4, 46 + yOff, 4, 12, s.skin);
+
+        px(ctx, 40, 36 + yOff, 4, 8, s.shirtDark);
+        px(ctx, 40, 44 + yOff, 4, 2, s.shirtHi);
+        px(ctx, 40, 46 + yOff, 4, 12, s.skin);
+        if (s.bracelet) {
+          px(ctx, 40, 53 + yOff, 4, 2, "#7c4a2d");
+        }
+      }
+    }
+
+    // ===== 4. KANVAS ORNAMEN JENDELA OBSERVASI SESUAI KARAKTER =====
+    const obsSceneCanvas = document.getElementById("obs-scene-canvas");
+    function drawObsScene(key, step) {
+      if (!obsSceneCanvas) return;
+      const ctx = obsSceneCanvas.getContext("2d");
+      const W = 160, H = 96;
+      ctx.clearRect(0, 0, W, H);
+
+      if (key === "zackry") {
+        px(ctx, 0, 0, W, H, "#120926");
+        px(ctx, 18, 12, 85, 55, "rgba(126, 34, 206, 0.25)");
+        px(ctx, 45, 22, 75, 45, "rgba(236, 72, 153, 0.18)");
+
+        const stars = [
+          [16, 18, "#ffcd75"], [35, 10, "#73eff7"], [64, 16, "#f4f4f4"],
+          [110, 14, "#ef7d57"], [138, 24, "#ffcd75"], [24, 58, "#c084fc"],
+          [88, 66, "#73eff7"], [144, 52, "#f4f4f4"], [52, 42, "#ffcd75"]
+        ];
+        stars.forEach(([sx, sy, col], i) => {
+          const big = (step + i) % 4 === 0;
+          px(ctx, sx, sy, big ? 2 : 1, big ? 2 : 1, col);
+          if (big) {
+            px(ctx, sx - 1, sy, 4, 1, col);
+            px(ctx, sx, sy - 1, 1, 4, col);
+          }
+        });
+
+        px(ctx, 106, 28, 22, 22, "#ef7d57");
+        px(ctx, 108, 26, 18, 4, "#ffcd75");
+        px(ctx, 108, 46, 18, 4, "#b13e53");
+        px(ctx, 96, 38, 42, 2, "#ffcd75");
+        px(ctx, 100, 40, 34, 1, "#fef08a");
+
+        const palette = ["#41a6f6", "#73eff7", "#f4f4f4", "#fef08a", "#ffcd75", "#ef7d57", "#b13e53"];
+        palette.forEach((c, idx) => {
+          px(ctx, 10 + idx * 10, 82, 8, 6, c);
+        });
+      } else if (key === "raffa") {
+        px(ctx, 0, 0, W, H, "#071624");
+        for (let gx = 0; gx < W; gx += 16) px(ctx, gx, 0, 1, H, "rgba(65, 166, 246, 0.16)");
+        for (let gy = 0; gy < H; gy += 16) px(ctx, 0, gy, W, 1, "rgba(65, 166, 246, 0.16)");
+
+        for (let a = 0; a < 32; a++) {
+          const ang = (a / 32) * Math.PI * 2;
+          const ox = 46 + Math.cos(ang) * 28;
+          const oy = 46 + Math.sin(ang) * 22;
+          px(ctx, ox, oy, 1, 1, "#38b764");
+        }
+        px(ctx, 40, 40, 12, 12, "#41a6f6");
+        px(ctx, 42, 42, 5, 5, "#73eff7");
+
+        const satAng = step * 0.22;
+        const sx = 46 + Math.cos(satAng) * 28;
+        const sy = 46 + Math.sin(satAng) * 22;
+        px(ctx, sx - 2, sy - 2, 4, 4, "#ffcd75");
+
+        for (let wx = 86; wx < 152; wx += 2) {
+          const wy = 46 + Math.sin((wx + step * 3) * 0.16) * 8;
+          px(ctx, wx, wy, 2, 2, "#73eff7");
+        }
+        px(ctx, 86, 72, 64, 2, "#1e3a5f");
+        px(ctx, 86, 72, 44, 2, "#38b764");
+      } else if (key === "zazmi") {
+        px(ctx, 0, 0, W, H, "#071915");
+        px(ctx, 0, 56, W, 40, "rgba(16, 185, 129, 0.12)");
+
+        px(ctx, 24, 18, 18, 18, "#fef08a");
+        px(ctx, 29, 16, 16, 16, "#071915");
+
+        const nodes = [[72, 24], [96, 18], [116, 34], [138, 22], [104, 52]];
+        ctx.strokeStyle = "rgba(167, 240, 112, 0.45)";
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        nodes.forEach(([nx, ny], idx) => {
+          if (idx === 0) ctx.moveTo(nx, ny);
+          else ctx.lineTo(nx, ny);
+        });
+        ctx.stroke();
+        nodes.forEach(([nx, ny]) => px(ctx, nx - 1, ny - 1, 3, 3, "#a7f070"));
+
+        const shootX = 150 - ((step * 6) % 140);
+        const shootY = 14 + ((step * 3) % 55);
+        px(ctx, shootX, shootY, 3, 2, "#ffffff");
+        px(ctx, shootX + 3, shootY - 1, 6, 1, "#a7f070");
+        px(ctx, shootX + 9, shootY - 2, 6, 1, "rgba(167, 240, 112, 0.4)");
+
+        px(ctx, 16, 76, 128, 2, "#38b764");
+        px(ctx, 32, 82, 96, 2, "#a7f070");
+      } else if (key === "rain") {
+        px(ctx, 0, 0, W, H, "#16060b");
+
+        const pulse = step % 3;
+        const r = 16 + pulse * 6;
+        ctx.strokeStyle = pulse === 0 ? "#ffcd75" : "#ef7d57";
+        ctx.lineWidth = 2;
+        ctx.strokeRect(80 - r, 44 - r * 0.7, r * 2, r * 1.4);
+
+        px(ctx, 70, 34, 20, 20, "#b13e53");
+        px(ctx, 73, 37, 14, 14, "#ef7d57");
+        px(ctx, 76, 40, 8, 8, "#ffcd75");
+        px(ctx, 78, 42, 4, 4, "#ffffff");
+
+        const sparks = [
+          [26, 20], [132, 18], [34, 68], [126, 66], [52, 16], [112, 74]
+        ];
+        sparks.forEach(([kx, ky], i) => {
+          if ((step + i) % 2 === 0) {
+            px(ctx, kx, ky, 3, 3, "#ffcd75");
+            px(ctx, kx + 3, ky - 2, 2, 2, "#ef7d57");
+          }
+        });
+
+        for (let b = 0; b < 10; b++) {
+          const active = b <= (7 + (step % 3));
+          px(ctx, 14 + b * 13, 80, 10, 7, active ? (b > 7 ? "#ffcd75" : "#ef7d57") : "#3b121e");
+        }
+      }
+    }
+
+    // ===== 5. KONTROL ANIMASI & SISTEM DIALOG =====
+    const miniCanvases = document.querySelectorAll(".mini-sprite");
+    let miniFrame = 0;
+    setInterval(() => {
+      miniFrame = (miniFrame + 1) % 2;
+      miniCanvases.forEach(c => drawMiniSprite(c, c.dataset.sprite, miniFrame));
+    }, 550);
+    miniCanvases.forEach(c => drawMiniSprite(c, c.dataset.sprite, 0));
+
+    const overlay = document.getElementById("comm-overlay");
+    const commStage = document.getElementById("comm-stage");
+    const statusTextEl = document.getElementById("char-status-text");
+    const portraitCanvas = document.getElementById("portrait-canvas");
+    const emoteBubble = document.getElementById("emote-bubble");
+    const charNameEl = document.getElementById("comm-char-name");
+    const charNimEl = document.getElementById("comm-char-nim");
+    const speechTextEl = document.getElementById("speech-text");
+    const speechCursorEl = document.getElementById("speech-cursor");
+    const affinityLabelEl = document.getElementById("affinity-label");
+    const starMeterEl = document.getElementById("star-meter");
+
+    let currentMember = "zackry";
+    let typeTimer = null;
+    let fullLine = "";
+    let charIdx = 0;
+
+    const animState = {
+      bob: false,
+      blink: false,
+      talking: false,
+      mouthOpen: false,
+      mood: "normal"
+    };
+
+    let tick = 0;
+    setInterval(() => {
+      if (overlay.hidden) return;
+      tick++;
+      if (tick % 4 === 0) animState.bob = !animState.bob;
+      if (tick % 2 === 0 && animState.talking) animState.mouthOpen = !animState.mouthOpen;
+      if (!animState.talking) animState.mouthOpen = false;
+      animState.blink = (tick % 24 === 0 || tick % 24 === 1);
+      drawPortraitBust(portraitCanvas, currentMember, animState);
+      drawObsScene(currentMember, tick);
+    }, 130);
+
+    function renderStarMeter(count) {
+      starMeterEl.innerHTML = "";
+      for (let i = 1; i <= 6; i++) {
+        const span = document.createElement("span");
+        span.className = i <= count ? "star-pip filled" : "star-pip empty";
+        span.textContent = "★";
+        starMeterEl.appendChild(span);
+      }
+    }
+
+    function typeDialogue(text, isHappy = false) {
+      clearInterval(typeTimer);
+      fullLine = text;
+      charIdx = 0;
+      speechTextEl.textContent = "";
+      speechCursorEl.style.visibility = "hidden";
+      animState.talking = true;
+      animState.mood = isHappy ? "happy" : "normal";
+
+      if (isHappy) {
+        emoteBubble.innerHTML = CREW_DATA[currentMember].emote;
+        emoteBubble.hidden = false;
+        SFX.happy();
+      } else {
+        emoteBubble.hidden = true;
+      }
+
+      drawPortraitBust(portraitCanvas, currentMember, animState);
+
+      typeTimer = setInterval(() => {
+        if (charIdx < fullLine.length) {
+          speechTextEl.textContent += fullLine.charAt(charIdx);
+          if (charIdx % 3 === 0) SFX.blip();
+          charIdx++;
+        } else {
+          finishTyping();
+        }
+      }, 24);
+    }
+
+    function finishTyping() {
+      clearInterval(typeTimer);
+      speechTextEl.textContent = fullLine;
+      animState.talking = false;
+      speechCursorEl.style.visibility = "visible";
+      drawPortraitBust(portraitCanvas, currentMember, animState);
+    }
+
+    function openComm(memberKey) {
+      currentMember = memberKey;
+      const data = CREW_DATA[memberKey];
+
+      commStage.setAttribute("data-theme", memberKey);
+      statusTextEl.textContent = data.statusBanner;
+
+      charNameEl.textContent = data.shortName;
+      charNimEl.textContent = "NIM " + data.nim;
+      affinityLabelEl.textContent = "Resonansi: " + data.shortName;
+      renderStarMeter(data.affinity);
+      drawObsScene(memberKey, tick);
+
+      overlay.hidden = false;
+      SFX.open();
+      typeDialogue(data.greeting, false);
+    }
+
+    function closeComm() {
+      clearInterval(typeTimer);
+      animState.talking = false;
+      overlay.hidden = true;
+      SFX.close();
+    }
+
+    document.querySelectorAll(".member-card").forEach(card => {
+      card.addEventListener("click", () => openComm(card.dataset.member));
+    });
+
+    document.getElementById("speech-box").addEventListener("click", () => {
+      if (animState.talking) finishTyping();
+    });
+
+    document.querySelectorAll(".topic-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const data = CREW_DATA[currentMember];
+        if (data.affinity < 6) data.affinity++;
+        renderStarMeter(data.affinity);
+        typeDialogue(data.topics[btn.dataset.topic], true);
+      });
+    });
+
+    document.getElementById("btn-prev-char").addEventListener("click", () => {
+      const idx = (CREW_ORDER.indexOf(currentMember) - 1 + CREW_ORDER.length) % CREW_ORDER.length;
+      openComm(CREW_ORDER[idx]);
+    });
+
+    document.getElementById("btn-next-char").addEventListener("click", () => {
+      const idx = (CREW_ORDER.indexOf(currentMember) + 1) % CREW_ORDER.length;
+      openComm(CREW_ORDER[idx]);
+    });
+
+    document.getElementById("btn-close-comm").addEventListener("click", closeComm);
+    overlay.addEventListener("click", e => {
+      if (e.target === overlay) closeComm();
+    });
+
+    document.addEventListener("keydown", e => {
+      if (overlay.hidden) return;
+      if (e.key === "Escape") closeComm();
+      else if (e.key === "ArrowLeft") document.getElementById("btn-prev-char").click();
+      else if (e.key === "ArrowRight") document.getElementById("btn-next-char").click();
+      else if (e.key === " " || e.key === "Enter") {
+        if (animState.talking) {
+          e.preventDefault();
+          finishTyping();
+        }
+      }
+    });
+
+    // ===== 6. SYSTEM BLUEPRINT // SOURCE CODE OTOMATIS DARI VS CODE =====
+    (async function initLiveBlueprint() {
+      const tabsWrap = document.getElementById("blueprint-tabs");
+      const codeDisplay = document.getElementById("bp-code-display");
+      const fileMeta = document.getElementById("bp-file-meta");
+      const copyBtn = document.getElementById("bp-copy-btn");
+      if (!tabsWrap) return;
+
+      let filesData = {};
+      let activeKey = "";
+
+      function selectFile(key) {
+        activeKey = key;
+        const item = filesData[key];
+        if (!item) return;
+        fileMeta.textContent = item.meta;
+        codeDisplay.textContent = item.code;
+        tabsWrap.querySelectorAll(".bp-tab").forEach(btn => {
+          btn.classList.toggle("active", btn.dataset.file === key);
+        });
+      }
+
+      try {
+        const res = await fetch("/api/source-code");
+        filesData = await res.json();
+        const keys = Object.keys(filesData);
+
+        keys.forEach((key, idx) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "bp-tab" + (idx === 0 ? " active" : "");
+          btn.dataset.file = key;
+          btn.textContent = key.replace("templates/", "");
+          btn.addEventListener("click", () => {
+            SFX.blip();
+            selectFile(key);
+          });
+          tabsWrap.appendChild(btn);
+        });
+
+        if (keys.length > 0) selectFile(keys[0]);
+      } catch (err) {
+        fileMeta.textContent = "Gagal memuat kode sumber";
+        codeDisplay.textContent = "Pastikan route /api/source-code sudah ditambahkan di app.py.";
+      }
+
+      copyBtn.addEventListener("click", async () => {
+        if (!filesData[activeKey]) return;
+        try {
+          await navigator.clipboard.writeText(filesData[activeKey].code);
+          SFX.happy();
+          const old = copyBtn.innerHTML;
+          copyBtn.innerHTML = "&#10004; TERSALIN!";
+          setTimeout(() => { copyBtn.innerHTML = old; }, 1500);
+        } catch (e) {}
+      });
+    })();
+
+    // ===== 7. BACKSOUND 16-BIT OBSERVATORY =====
+    (function initObservatoryBGM() {
+      const STORAGE_KEY = "stellar_a07_bgm_enabled";
+      const STEP_KEY = "stellar_a07_bgm_step";
+      let audioCtx = null;
+      let isPlaying = false;
+      let stepTimer = null;
+      let stepIndex = parseInt(sessionStorage.getItem(STEP_KEY) || "0", 10) || 0;
+
+      if (localStorage.getItem(STORAGE_KEY) === null) {
+        localStorage.setItem(STORAGE_KEY, "1");
+      }
+
+      const N = {
+        _: 0,
+        A2: 110.00, C3: 130.81, D3: 146.83, E3: 164.81, F3: 174.61, G3: 196.00, A3: 220.00,
+        C4: 261.63, D4: 293.66, E4: 329.63, F4: 349.23, G4: 392.00, A4: 440.00, B4: 493.88,
+        C5: 523.25, D5: 587.33, E5: 659.25
+      };
+
+      const MELODY = [
+        N.E4, N._,  N.G4, N.A4,  N.C5, N._,  N.B4, N.G4,
+        N.A4, N._,  N.E4, N._,   N.D4, N._,  N.E4, N._,
+        N.F4, N._,  N.A4, N.C5,  N.D5, N._,  N.C5, N.A4,
+        N.G4, N._,  N.E4, N.D4,  N.C4, N._,  N._,  N._
+      ];
+
+      const BASS = [
+        N.A2, N._,  N.E3, N._,   N.A2, N._,  N.E3, N._,
+        N.F3, N._,  N.C3, N._,   N.G3, N._,  N.D3, N._,
+        N.F3, N._,  N.C3, N._,   N.D3, N._,  N.A2, N._,
+        N.G3, N._,  N.G3, N._,   N.C3, N._,  N.G3, N._
+      ];
+
+      async function ensureAudioReady() {
+        if (!audioCtx) {
+          const AudioContext = window.AudioContext || window.webkitAudioContext;
+          audioCtx = new AudioContext();
+        }
+        if (audioCtx.state === "suspended") {
+          await audioCtx.resume();
+        }
+      }
+
+      function playNote(freq, duration, type, volume) {
+        if (!freq || !audioCtx || audioCtx.state !== "running") return;
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.linearRampToValueAtTime(volume, now + 0.015);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + duration + 0.02);
+      }
+
+      function tickStep() {
+        if (!isPlaying) return;
+        const idxNow = stepIndex % MELODY.length;
+        playNote(MELODY[idxNow], 0.30, "triangle", 0.09);
+        playNote(BASS[idxNow], 0.34, "sine", 0.11);
+        stepIndex = (idxNow + 1) % MELODY.length;
+        sessionStorage.setItem(STEP_KEY, String(stepIndex));
+      }
+
+      async function startBGM() {
+        if (isPlaying || localStorage.getItem(STORAGE_KEY) === "0") return;
+        try {
+          await ensureAudioReady();
+          if (audioCtx.state !== "running") return;
+          isPlaying = true;
+          localStorage.setItem(STORAGE_KEY, "1");
+          updateButtonUI();
+          tickStep();
+          stepTimer = setInterval(tickStep, 310);
         } catch (e) {}
       }
 
-      const SFX = {
-        blip: () => tone(520, "square", 0.05),
-        type: () => tone(740, "square", 0.02, 0.02),
-        confirm: () => {
-          tone(587, "square", 0.07);
-          setTimeout(() => tone(880, "square", 0.14), 70);
-        },
-        coin: () => {
-          tone(988, "square", 0.06);
-          setTimeout(() => tone(1318, "square", 0.22), 65);
-        },
-        sunda: () => {
-          // Tangga nada pentatonik pelog/salendro singkat ala suling
-          [523, 587, 784, 880, 1046].forEach((n, i) =>
-            setTimeout(() => tone(n, "triangle", 0.11, 0.07), i * 75)
-          );
-        },
-        lazy: () => {
-          tone(360, "triangle", 0.16, 0.06, 220);
-        },
-        smoke: () => {
-          tone(440, "sawtooth", 0.08, 0.04, 620);
-        },
-        rebel: () => {
-          [330, 494, 659, 988].forEach((n, i) =>
-            setTimeout(() => tone(n, "sawtooth", 0.08, 0.05), i * 55)
-          );
-        },
-        powerup: () =>
-          [330, 392, 659, 523, 587, 784].forEach((n, i) =>
-            setTimeout(() => tone(n, "square", 0.09), i * 75)
-          )
-      };
-
-      let toastTimer = null;
-      function showToast(msg) {
-        $("toast-text").textContent = msg;
-        $("toast").classList.remove("hidden");
-        clearTimeout(toastTimer);
-        toastTimer = setTimeout(() => $("toast").classList.add("hidden"), 2500);
+      function stopBGM() {
+        isPlaying = false;
+        localStorage.setItem(STORAGE_KEY, "0");
+        if (stepTimer) {
+          clearInterval(stepTimer);
+          stepTimer = null;
+        }
+        updateButtonUI();
       }
 
-      /* =====================================================================
-         GENERATOR KARAKTER PIXEL (grid 24 x 30) DENGAN PROPS KHAS TIAP MEMBER
-         ===================================================================== */
-      const GW = 24, GH = 30;
-      const K = {
-        line: "#090a14", skin: "#e0a97a", skinS: "#bf8559",
-        hair: "#181822", hairH: "#3d4060", eye: "#111118",
-        white: "#f4f4f4", whiteS: "#cbd2e0", mouth: "#9e5347",
-        pants: "#15161f", pantsH: "#262836", shoe: "#0d0d14",
-        silver: "#b9c0cc", hole: "#2a1c1a"
-      };
-
-      const CFG = {
-        // 1. ZACKRY: Kemeja navy, iket kepala Sunda (totopong), pegang suling bambu
-        zackry: {
-          hair: "fluffy", shirt: "#1f2c52", shirtS: "#141d3a", shirtH: "#2d3d70", collar: "#2d3d70",
-          sleeve: "long", iket: true, suling: true, lanyard: true, eyeY: 12, mouth: "smile"
-        },
-        // 2. RAFFA: Kemeja krem santai, mata setengah merem ngantuk, tangan di saku
-        raffa: {
-          hair: "sidesweep", shirt: "#d9c9ad", shirtS: "#b5a283", shirtH: "#e6d9c0", collar: "#efe4cd",
-          sleeve: "short", sleepy: true, pocket: true, wide: true, closed: true, mouth: "yawn"
-        },
-        // 3. RAIN: Kemeja biru muda terbuka, memegang rokok menyala dengan asap
-        rain: {
-          hair: "fringe", shirt: "#9fc3e8", shirtS: "#7ea4cc", shirtH: "#b6d3f0", collar: "#b6d3f0", cuff: "#d8e8f7",
-          sleeve: "rolled", smoke: true, broad: true, open: true, wrist: "#8a5a3a", mouth: "smirk"
-        },
-        // 4. JASMI (MUGNI): Rambut gondrong/bergelombang rebel, kemeja kotak-kotak terbuka, pegang kuas cat
-        mugni: {
-          hair: "wavy", shirt: "#dccfb6", shirtS: "#b9a98c", shirtH: "#e9dfca", collar: "#f0e8d4", check: "#c6b697",
-          sleeve: "short", brush: true, open: true, wrist: "#b13e53", watch: true, mouth: "smirk"
+      const style = document.createElement("style");
+      style.textContent = `
+        #stellar-bgm-toggle {
+          position: fixed; right: 16px; bottom: 16px; z-index: 99999;
+          font-family: "Press Start 2P", monospace; font-size: 0.6rem;
+          padding: 9px 12px; border: 3px solid #ffcd75; background: #1a1c2c;
+          color: #f4f4f4; box-shadow: 4px 4px 0 #141013; cursor: pointer;
+          display: inline-flex; align-items: center; gap: 7px;
         }
-      };
+        #stellar-bgm-toggle:hover { background: #29366f; }
+        #stellar-bgm-toggle.bgm-on { border-color: #38b764; color: #73eff7; }
+        #stellar-bgm-toggle.bgm-on .bgm-icon { color: #ffcd75; animation: bgmBounce 0.65s steps(2) infinite; }
+        @keyframes bgmBounce { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-2px); } }
+      `;
+      document.head.appendChild(style);
 
-      function renderChar(canvas, cfg, S) {
-        if (!canvas) return;
-        const g = [];
-        for (let y = 0; y < GH; y++) g.push(new Array(GW).fill(null));
-        const px = (x, y, c) => { if (x >= 0 && x < GW && y >= 0 && y < GH) g[y][x] = c; };
-        const rect = (x0, y0, x1, y1, c) => {
-          for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) px(x, y, c);
+      const btnEl = document.createElement("button");
+      btnEl.id = "stellar-bgm-toggle";
+      btnEl.type = "button";
+      btnEl.addEventListener("click", async (e) => {
+        e.stopPropagation();
+        if (localStorage.getItem(STORAGE_KEY) !== "0" && isPlaying) {
+          stopBGM();
+        } else {
+          localStorage.setItem(STORAGE_KEY, "1");
+          await startBGM();
+        }
+      });
+      document.body.appendChild(btnEl);
+
+      function updateButtonUI() {
+        const enabled = localStorage.getItem(STORAGE_KEY) !== "0";
+        btnEl.classList.toggle("bgm-on", enabled);
+        btnEl.innerHTML = enabled
+          ? `<span class="bgm-icon">&#9835;</span> BGM: ON`
+          : `<span class="bgm-icon">&#9834;</span> BGM: OFF`;
+      }
+      updateButtonUI();
+
+      if (localStorage.getItem(STORAGE_KEY) !== "0") {
+        startBGM();
+        const unlockAudio = async () => {
+          if (!isPlaying && localStorage.getItem(STORAGE_KEY) !== "0") {
+            await startBGM();
+          }
+          if (isPlaying) {
+            document.removeEventListener("pointerdown", unlockAudio);
+            document.removeEventListener("keydown", unlockAudio);
+            document.removeEventListener("click", unlockAudio);
+          }
         };
-        const b = cfg.broad ? 1 : 0;
-        const hx0 = 7 - b, hx1 = 16 + b;
-        const L = 2 - b, rx = 20 + b;
-
-        /* --- Kaki & sepatu --- */
-        if (cfg.wide) {
-          rect(6, 27, 17, 29, K.pants);
-          rect(11, 28, 12, 29, null);
-          rect(6, 29, 10, 29, K.shoe); rect(13, 29, 17, 29, K.shoe);
-          px(8, 28, K.pantsH); px(15, 28, K.pantsH);
-        } else {
-          rect(7 - b, 27, 11, 29, K.pants); rect(12, 27, 16 + b, 29, K.pants);
-          rect(6 - b, 29, 11, 29, K.shoe); rect(12, 29, 17 + b, 29, K.shoe);
-          px(9, 28, K.pantsH); px(14, 28, K.pantsH);
-        }
-
-        /* --- Badan --- */
-        rect(4 - b, 19, 19 + b, 26, cfg.shirt);
-        rect(4 - b, 19, 19 + b, 19, cfg.shirtH);
-        rect(18 + b, 20, 19 + b, 26, cfg.shirtS);
-        rect(4 - b, 26, 19 + b, 26, cfg.shirtS);
-
-        /* --- Lengan kanan --- */
-        const endShirt = cfg.sleeve === "short" ? 22 : cfg.sleeve === "rolled" ? 23 : 25;
-        if (cfg.pocket) {
-          rect(rx, 20, rx + 1, 23, cfg.shirt); rect(rx + 1, 20, rx + 1, 23, cfg.shirtS);
-        } else {
-          rect(rx, 20, rx + 1, endShirt, cfg.shirt);
-          rect(rx + 1, 20, rx + 1, endShirt, cfg.shirtS);
-          if (endShirt < 25) {
-            rect(rx, endShirt + 1, rx + 1, 25, K.skin);
-            rect(rx + 1, endShirt + 1, rx + 1, 25, K.skinS);
-          }
-          if (cfg.sleeve === "rolled") rect(rx, endShirt, rx + 1, endShirt, cfg.cuff);
-          rect(rx, 26, rx + 1, 27, K.skin);
-          if (cfg.watch) { rect(rx, 24, rx + 1, 24, K.silver); px(rx, 25, K.silver); }
-        }
-
-        /* --- Lengan kiri khusus sesuai karakter --- */
-        if (cfg.pocket) {
-          // Raffa: kedua tangan masuk saku celana (santai/pemalas)
-          rect(L, 20, L + 1, 23, cfg.shirt);
-          rect(L, 24, L + 1, 25, K.skinS);
-        } else if (cfg.suling) {
-          // Zackry: memegang suling bambu Sunda
-          rect(L, 19, L + 1, 23, cfg.shirt);
-          rect(L + 1, 21, L + 3, 22, K.skin);
-          // Batang suling diagonal
-          px(4, 21, "#d9a441"); px(5, 20, "#f2c96b"); px(6, 19, "#d9a441");
-          px(7, 18, "#f2c96b"); px(8, 17, "#d9a441"); px(9, 16, "#8a5a19");
-          px(6, 20, "#5c3a0e"); px(8, 18, "#5c3a0e"); // lubang nada suling
-        } else if (cfg.smoke) {
-          // Rain: tangan kiri terangkat memegang rokok + asap
-          rect(L, 19, L + 2, 22, cfg.shirt);
-          rect(L, 18, L + 2, 18, cfg.cuff);
-          rect(L, 15, L + 2, 17, K.skin);
-          if (cfg.wrist) rect(L, 17, L + 2, 17, cfg.wrist);
-          rect(L, 13, L + 2, 14, K.skin);
-          // Batang rokok putih + filter cokelat + bara merah
-          px(L, 12, "#c98a4b");
-          px(L - 1, 12, "#f4f4f4");
-          px(L - 2, 12, "#f4f4f4");
-          px(L - 3, 12, "#ff4d2e"); // bara rokok
-          px(L - 3, 11, "#ffcd75"); // kilau bara
-          // Kepulan asap piksel
-          px(L - 3, 9, "#cbd2e0");
-          px(L - 4, 7, "#9ba4b8");
-          px(L - 3, 5, "#cbd2e0");
-        } else if (cfg.brush) {
-          // Jasmi: tangan kiri mengacungkan kuas cat seniman
-          rect(L, 19, L + 2, 22, cfg.shirt);
-          rect(L, 15, L + 2, 18, K.skin);
-          if (cfg.wrist) rect(L, 17, L + 2, 17, cfg.wrist);
-          rect(L, 13, L + 2, 14, K.skin);
-          // Gagang kuas kayu + ferul perak + ujung bulu merah/kuning
-          rect(L + 1, 9, L + 1, 15, "#8a5a3a");
-          px(L + 1, 8, K.silver);
-          rect(L, 6, L + 2, 7, "#b13e53");
-          px(L + 1, 5, "#ffcd75");
-          // Percikan cat kecil di udara
-          px(L - 1, 7, "#41a6f6");
-          px(L + 3, 6, "#38b764");
-        }
-
-        /* --- Leher --- */
-        rect(10, 17, 13, 19, K.skinS);
-
-        /* --- Kepala --- */
-        rect(hx0, 7, hx1, 16, K.skin);
-        px(hx0, 7, null); px(hx1, 7, null);
-        px(hx0, 16, null); px(hx1, 16, null);
-        if (!cfg.broad) { px(hx0 + 1, 16, null); px(hx1 - 1, 16, null); }
-        rect(hx1, 9, hx1, 15, K.skinS);
-        rect(hx0 + 2, 16, hx1 - 2, 16, K.skinS);
-        if (!cfg.smoke && !cfg.brush) rect(hx0 - 1, 11, hx0 - 1, 12, K.skin);
-        rect(hx1 + 1, 11, hx1 + 1, 12, K.skinS);
-
-        /* --- Rambut / Iket Sunda --- */
-        const H = K.hair, HH = K.hairH;
-        if (cfg.iket) {
-          // Zackry: Iket Sunda (Totopong batik biru-emas) di atas kepala
-          rect(7, 3, 16, 6, "#162040");
-          rect(8, 2, 15, 2, "#1f2e59");
-          rect(6, 5, 17, 6, "#ffcd75"); // ikatan motif emas
-          px(8, 5, "#162040"); px(11, 5, "#162040"); px(14, 5, "#162040");
-          px(16, 4, "#ffcd75"); px(17, 3, "#ffcd75"); // simpul iket di samping
-          rect(6, 7, 7, 9, H); rect(16, 7, 17, 9, H); // jambang rambut
-        } else if (cfg.hair === "wavy") {
-          rect(8, 3, 15, 3, H); rect(6, 4, 17, 6, H);
-          px(5, 7, H); px(18, 6, H);
-          rect(6, 7, 9, 9, H); rect(14, 7, 17, 9, H);
-          rect(10, 7, 13, 7, H); px(10, 8, H); px(13, 8, H);
-          rect(6, 10, 8, 12, H); rect(15, 10, 17, 12, H);
-          [[9,4],[12,3],[15,5],[8,6],[13,6],[7,8],[16,8],[11,5]].forEach((p) => px(p[0], p[1], HH));
-        } else if (cfg.hair === "fringe") {
-          rect(8, 3, 15, 3, H); rect(6, 4, 17, 4, H);
-          rect(5, 5, 18, 8, H);
-          px(8, 8, K.skin); px(11, 8, K.skin); px(12, 8, K.skin); px(15, 8, K.skin);
-          px(5, 9, H); px(5, 10, H); px(18, 9, H); px(18, 10, H);
-          [[9,4],[13,4],[7,6],[15,6],[11,5],[10,7]].forEach((p) => px(p[0], p[1], HH));
-        } else {
-          rect(9, 3, 15, 3, H); rect(6, 4, 17, 7, H);
-          rect(6, 8, 8, 8, H); rect(12, 8, 16, 8, H); rect(14, 9, 16, 9, H);
-          px(6, 9, H); px(6, 10, H); px(17, 9, H); px(17, 10, H);
-          [[10,4],[13,5],[8,5],[15,6],[12,7],[16,8]].forEach((p) => px(p[0], p[1], HH));
-        }
-
-        /* --- Wajah --- */
-        const ex1 = hx0 + 2, ex2 = hx1 - 3, ey = cfg.eyeY || 11;
-        rect(ex1 - 1, ey - 2, ex1 + 1, ey - 2, H);
-        rect(ex2 - 1, ey - 2, ex2 + 1, ey - 2, H);
-        if (cfg.sleepy) {
-          // Raffa: mata setengah terpejam santai
-          rect(ex1, ey, ex1 + 1, ey, K.skinS);
-          rect(ex2, ey, ex2 + 1, ey, K.skinS);
-          rect(ex1, ey + 1, ex1 + 1, ey + 1, K.eye);
-          rect(ex2, ey + 1, ex2 + 1, ey + 1, K.eye);
-        } else {
-          rect(ex1, ey, ex1 + 1, ey + 1, K.eye);
-          rect(ex2, ey, ex2 + 1, ey + 1, K.eye);
-          if (!cfg.eyeY) { px(ex1, ey, K.white); px(ex2, ey, K.white); }
-        }
-        px(12, 13, K.skinS);
-        if (cfg.mouth === "smile") {
-          rect(10, 14, 13, 14, K.mouth); px(9, 13, K.mouth); px(14, 13, K.mouth);
-        } else if (cfg.mouth === "smirk") {
-          rect(11, 14, 13, 14, K.mouth); px(14, 13, K.mouth);
-        } else if (cfg.mouth === "yawn") {
-          rect(11, 14, 12, 15, K.hole);
-        } else {
-          rect(11, 14, 12, 14, K.mouth);
-        }
-
-        /* --- Detail kemeja --- */
-        if (cfg.open) {
-          rect(10, 19, 13, 26, K.white);
-          rect(10, 19, 10, 26, K.whiteS);
-          rect(11, 19, 12, 20, K.skinS);
-          px(9, 19, cfg.collar); px(9, 20, cfg.collar); px(14, 19, cfg.collar); px(14, 20, cfg.collar);
-        } else if (cfg.closed) {
-          rect(9, 19, 10, 20, cfg.collar); rect(13, 19, 14, 20, cfg.collar);
-          rect(11, 19, 12, 19, K.skinS);
-          rect(11, 20, 12, 26, cfg.shirtH);
-          px(11, 22, "#9a8c72"); px(11, 24, "#9a8c72"); px(11, 26, "#9a8c72");
-          rect(14, 21, 17, 21, cfg.shirtS); rect(14, 22, 17, 23, "#cdbd9f");
-        } else {
-          rect(9, 19, 10, 20, cfg.collar); rect(13, 19, 14, 20, cfg.collar);
-          rect(11, 19, 12, 20, K.skinS);
-        }
-        if (cfg.lanyard) {
-          const lan = "#3f64b5";
-          px(10, 19, lan); px(10, 20, lan); px(11, 21, lan); px(11, 22, lan);
-          px(13, 19, lan); px(13, 20, lan); px(12, 21, lan); px(12, 22, lan);
-          rect(11, 23, 12, 25, K.white); px(11, 23, lan); px(12, 23, lan);
-        }
-        if (cfg.check) {
-          for (let y = 20; y <= 25; y++) for (let x = 0; x < GW; x++) {
-            if (g[y][x] === cfg.shirt && x % 2 === 0 && y % 2 === 0) g[y][x] = cfg.check;
-          }
-        }
-
-        /* --- Outline hitam & render ke canvas --- */
-        const out = [];
-        for (let y = 0; y < GH; y++) for (let x = 0; x < GW; x++) {
-          if (g[y][x]) continue;
-          if ((y > 0 && g[y - 1][x]) || (y < GH - 1 && g[y + 1][x]) ||
-              (x > 0 && g[y][x - 1]) || (x < GW - 1 && g[y][x + 1])) out.push([x, y]);
-        }
-        canvas.width = GW * S; canvas.height = GH * S;
-        const ctx = canvas.getContext("2d");
-        ctx.imageSmoothingEnabled = false;
-        ctx.clearRect(0, 0, canvas.width, canvas.height);
-        ctx.fillStyle = K.line;
-        out.forEach((p) => ctx.fillRect(p[0] * S, p[1] * S, S, S));
-        for (let y = 0; y < GH; y++) for (let x = 0; x < GW; x++) {
-          if (g[y][x]) { ctx.fillStyle = g[y][x]; ctx.fillRect(x * S, y * S, S, S); }
-        }
-      }
-
-      /* =====================================================================
-         DATA KARAKTERISTIK & DIALOG UNIK TIAP ANGGOTA
-         ===================================================================== */
-      const MEMBERS = [
-        {
-          panggil: "Zackry",
-          nama: "Muhammad Zackry Hauzan",
-          nim: "2601899",
-          asal: "Sukabumi",
-          archetype: "SENIMAN SUNDA",
-          vibe: "Kesenian Sunda",
-          accent: "#ffcd75",
-          energy: 95,
-          fx: "♪ ♫",
-          sfx: () => SFX.sunda(),
-          cfg: CFG.zackry,
-          sapa: "Sampurasun! Aku Zackry ti Sukabumi. Ngoding web fisika sambil ngadengekeun suling jeung calung teh nikmat pisan!",
-          pilihan: [
-            {
-              teks: "Apa hubungan kesenian Sunda sama proyek ini?",
-              jawab: "Irama nada calung jeung gelombangnya mirip prinsip resonansi fisika! Makanya tampilan aplikasi A07 ini dibikin berkarakter, teu kaku."
-            },
-            {
-              teks: "Kenapa pilih tampilan retro 16-bit?",
-              jawab: "Biar kerasa kayak game klasik era 90-an. Ngebaca data ribuan bintang HYG jadi asyik kayak lagi main RPG."
-            },
-            {
-              teks: "Salam buat yang lagi nyoba scanner?",
-              jawab: "Wilujeng nyobian! Masukkeun suhu bintangna di menu PLAY, tingali kelas spektral O nepi ka M-na!"
-            }
-          ]
-        },
-        {
-          panggil: "Raffa",
-          nama: "Raffa Ahmad Alvaro",
-          nim: "2601773",
-          asal: "Cianjur",
-          archetype: "CHILL SLACKER",
-          vibe: "Pemalas Santai",
-          accent: "#41a6f6",
-          energy: 35,
-          fx: "Zzz...",
-          sfx: () => SFX.lazy(),
-          cfg: CFG.raffa,
-          sapa: "Hoaaam... halo. Aku Raffa dari Cianjur. Nanya yang singkat-singkat aja ya, lagi mode hemat energi...",
-          pilihan: [
-            {
-              teks: "Kok kelihatannya santai banget?",
-              jawab: "Prinsip fisika: benda cenderung mempertahankan keadaan diamnya (Hukum I Newton). Kalau bisa dikerjain sambil rebahan, kenapa harus panik?"
-            },
-            {
-              teks: "Terus bagianmu di proyek A07 beres nggak?",
-              jawab: "Beres dong... pelan-pelan tapi kelar. Yang penting model Random Forest jalan dan nggak error pas presentasi."
-            },
-            {
-              teks: "Tips kalau input parameter bintang ribet?",
-              jawab: "Isi aja suhunya doang. Luminositas, radius, sama magnitudo udah dibikin otomatis pakai nilai standar Matahari. Praktis, nggak capek ngetik."
-            }
-          ]
-        },
-        {
-          panggil: "Rain",
-          nama: "Rain Marcel Abhivanza",
-          nim: "2608105",
-          asal: "Cianjur",
-          archetype: "MIDNIGHT SMOKER",
-          vibe: "Suka Rokok & Kopi",
-          accent: "#ef7d57",
-          energy: 78,
-          fx: "~~ ~",
-          sfx: () => SFX.smoke(),
-          cfg: CFG.rain,
-          sapa: "Yo, aku Rain dari Cianjur. Bentar, tarik napas dulu... baru kelar ngecek dataset HYG v4.2 semalaman.",
-          pilihan: [
-            {
-              teks: "Lagi mikirin apa sambil sebats?",
-              jawab: "Mikirin bintang kelas O yang suhunya di atas 30.000 Kelvin. Panasnya jauh lebih ekstrem daripada bara di ujung rokok ini."
-            },
-            {
-              teks: "Apa yang paling seru dari proyek A07?",
-              jawab: "Pas ngadu perhitungan teori Hukum Wien sama tebakan Random Forest. Kadang akur, kadang beda tipis—di situ serunya diskusi."
-            },
-            {
-              teks: "Pesan buat pengunjung web ini?",
-              jawab: "Santai aja eksplor fitur scanner-nya. Kalau pusing baca rumus, buka tab TEORI sambil ngopi."
-            }
-          ]
-        },
-        {
-          panggil: "Jasmi",
-          nama: "Mugni Hikamul Zazmi",
-          nim: "2602146",
-          asal: "Cianjur",
-          archetype: "REBEL ARTIST",
-          vibe: "Rebel Seniman",
-          accent: "#b13e53",
-          energy: 100,
-          fx: "✦ ✎",
-          sfx: () => SFX.rebel(),
-          cfg: CFG.mugni,
-          sapa: "Yo! Panggil aja Jasmi. Buatku, spektrum cahaya bintang itu bukan sekadar angka—itu palet warna raksasa di kanvas alam semesta!",
-          pilihan: [
-            {
-              teks: "Kenapa gayamu beda sendiri di tim?",
-              jawab: "Aturan desain standar itu membosankan! Sains dan seni harus tabrakan biar lahir visual yang berani dan punya jiwa."
-            },
-            {
-              teks: "Warna bintang favoritmu kelas apa?",
-              jawab: "Kelas O biru elektrik (#41a6f6) sama kelas M merah tua (#b13e53). Kontrasnya tajam, kayak sapuan cat di kanvas gelap."
-            },
-            {
-              teks: "Apa pesan rebel-mu buat anak Fisika?",
-              jawab: "Jangan cuma hafal rumus! Visualisasikan, bongkar polanya, dan bikin karya yang orang lain langsung inget."
-            }
-          ]
-        }
-      ];
-
-      // Render 4 sprite kartu utama
-      renderChar($("sprite-zackry"), CFG.zackry, 4);
-      renderChar($("sprite-raffa"), CFG.raffa, 4);
-      renderChar($("sprite-rain"), CFG.rain, 4);
-      renderChar($("sprite-mugni"), CFG.mugni, 4);
-
-      /* =====================================================================
-         LATAR BINTANG MINI UNTUK MODAL DIALOG
-         ===================================================================== */
-      const dlgStars = $("dlg-stars");
-      const sCtx = dlgStars.getContext("2d");
-      const PALET_BINTANG = ["#41a6f6", "#9be0ff", "#f4f4f4", "#fff0a8", "#ffcd75", "#ef7d57", "#b13e53"];
-      let miniStars = [], starLoop = null;
-
-      function initDlgStars() {
-        dlgStars.width = Math.ceil(window.innerWidth / 4);
-        dlgStars.height = Math.ceil(window.innerHeight / 4);
-        miniStars = [];
-        for (let i = 0; i < 70; i++) {
-          miniStars.push({
-            x: Math.random() * dlgStars.width,
-            y: Math.random() * dlgStars.height,
-            s: Math.random() < 0.25 ? 2 : 1,
-            c: PALET_BINTANG[i % PALET_BINTANG.length],
-            p: Math.floor(Math.random() * 30)
-          });
-        }
-      }
-
-      let tick = 0;
-      function drawDlgStars() {
-        tick++;
-        sCtx.fillStyle = "#0b0d1a";
-        sCtx.fillRect(0, 0, dlgStars.width, dlgStars.height);
-        miniStars.forEach((st) => {
-          if ((tick + st.p) % 28 < 22) {
-            sCtx.fillStyle = st.c;
-            sCtx.fillRect(Math.floor(st.x), Math.floor(st.y), st.s, st.s);
-          }
-        });
-      }
-
-      /* =====================================================================
-         LOGIKA DIALOG 16-BIT RPG
-         ===================================================================== */
-      const dlg = $("rpg-dlg");
-      let cur = 0, opener = null, typeTimer = null, typing = false;
-
-      function typeText(text) {
-        clearInterval(typeTimer);
-        const el = $("dlg-text");
-        el.textContent = "";
-        $("dlg-arrow").style.visibility = "hidden";
-        typing = true;
-        let i = 0;
-        typeTimer = setInterval(() => {
-          if (i >= text.length) { finishTyping(text); return; }
-          el.textContent += text.charAt(i);
-          if (i % 3 === 0) SFX.type();
-          i++;
-        }, 20);
-        el._full = text;
-      }
-
-      function finishTyping(text) {
-        clearInterval(typeTimer);
-        typing = false;
-        const el = $("dlg-text");
-        el.textContent = text || el._full || "";
-        $("dlg-arrow").style.visibility = "visible";
-      }
-
-      function showMember(i) {
-        cur = (i + MEMBERS.length) % MEMBERS.length;
-        const m = MEMBERS[cur];
-
-        dlg.style.setProperty("--char-accent", m.accent);
-        renderChar($("dlg-canvas"), m.cfg, 12);
-
-        $("dlg-slot").textContent = "PLAYER 0" + (cur + 1) + " / 0" + MEMBERS.length;
-        $("dlg-archetype").textContent = m.archetype;
-        $("dlg-name").textContent = m.panggil;
-        $("dlg-fullname").textContent = m.nama;
-        $("dlg-nim").textContent = m.nim;
-        $("dlg-asal").textContent = m.asal;
-        $("dlg-vibe").textContent = m.vibe;
-        $("dlg-en-val").textContent = m.energy + "%";
-        $("dlg-en-bar").style.width = m.energy + "%";
-        $("dlg-fx").textContent = m.fx;
-
-        const wrap = $("dlg-choices");
-        wrap.innerHTML = "";
-        m.pilihan.forEach((p, n) => {
-          const btn = document.createElement("button");
-          btn.type = "button";
-          btn.className = "dlg-choice";
-          btn.innerHTML = '<span class="dlg-num">' + (n + 1) + '</span><span class="dlg-q"></span>';
-          btn.querySelector(".dlg-q").textContent = p.teks;
-          btn.addEventListener("mouseenter", () => btn.focus());
-          btn.addEventListener("focus", () => {
-            wrap.querySelectorAll(".dlg-choice").forEach((c) => c.classList.remove("sel"));
-            btn.classList.add("sel");
-            SFX.blip();
-          });
-          btn.addEventListener("click", () => {
-            btn.classList.add("asked");
-            SFX.coin();
-            typeText(p.jawab);
-          });
-          wrap.appendChild(btn);
-        });
-
-        m.sfx();
-        typeText(m.sapa);
-      }
-
-      function openDlg(i, from) {
-        opener = from || null;
-        initDlgStars();
-        drawDlgStars();
-        clearInterval(starLoop);
-        starLoop = setInterval(drawDlgStars, 90);
-        showMember(i);
-        dlg.classList.add("is-open");
-        dlg.setAttribute("aria-hidden", "false");
-        setTimeout(() => {
-          const first = document.querySelector(".dlg-choice");
-          if (first) first.focus();
-        }, 120);
-      }
-
-      function closeDlg() {
-        clearInterval(typeTimer);
-        clearInterval(starLoop);
-        dlg.classList.remove("is-open");
-        dlg.setAttribute("aria-hidden", "true");
-        SFX.blip();
-        if (opener) opener.focus();
-      }
-
-      $("dlg-close").addEventListener("click", closeDlg);
-      $("dlg-prev").addEventListener("click", () => showMember(cur - 1));
-      $("dlg-next-m").addEventListener("click", () => showMember(cur + 1));
-      $("dlg-box").addEventListener("click", () => { if (typing) finishTyping(); });
-
-      document.addEventListener("keydown", (e) => {
-        if (!dlg.classList.contains("is-open")) return;
-        const choices = Array.prototype.slice.call(document.querySelectorAll(".dlg-choice"));
-        const idx = choices.indexOf(document.activeElement);
-        if (e.key === "Escape") { e.preventDefault(); closeDlg(); }
-        else if (e.key === "ArrowRight") { e.preventDefault(); showMember(cur + 1); }
-        else if (e.key === "ArrowLeft") { e.preventDefault(); showMember(cur - 1); }
-        else if (e.key === "ArrowDown") { e.preventDefault(); choices[(idx + 1 + choices.length) % choices.length].focus(); }
-        else if (e.key === "ArrowUp") { e.preventDefault(); choices[(idx - 1 + choices.length) % choices.length].focus(); }
-        else if (e.key >= "1" && e.key <= "3") {
-          const target = choices[Number(e.key) - 1];
-          if (target) { target.focus(); target.click(); }
-        } else if ((e.key === " " || e.key === "Enter") && idx === -1) {
-          e.preventDefault();
-          if (typing) finishTyping();
-        }
-      });
-
-      /* ===== EVENT KARTU ANGGOTA ===== */
-      document.querySelectorAll(".dev-card").forEach((card) => {
-        card.addEventListener("mouseenter", () => SFX.blip());
-        const buka = () => openDlg(Number(card.getAttribute("data-member")), card);
-        card.addEventListener("click", buka);
-        card.addEventListener("keydown", (e) => {
-          if (e.key === "Enter" || e.key === " ") { e.preventDefault(); buka(); }
-        });
-      });
-
-      /* ===== TOGGLE CRT & SFX ===== */
-      if (!sfxOn) {
-        $("sfx-label").textContent = "OFF";
-        $("sfx-label").className = "off";
-      }
-      if (localStorage.getItem("crtOff") === "true") {
-        $("crt-screen").classList.add("crt-off");
-        $("crt-label").textContent = "OFF";
-        $("crt-label").className = "off";
-      }
-
-      $("btn-crt").addEventListener("click", () => {
-        const off = $("crt-screen").classList.toggle("crt-off");
-        localStorage.setItem("crtOff", off);
-        $("crt-label").textContent = off ? "OFF" : "ON";
-        $("crt-label").className = off ? "off" : "";
-        off ? SFX.blip() : SFX.confirm();
-        showToast(off ? "MODE PIKSEL BERSIH (CRT OFF)" : "SCANLINE CRT AKTIF");
-      });
-
-      $("btn-sfx").addEventListener("click", () => {
-        sfxOn = !sfxOn;
-        localStorage.setItem("sfxOn", sfxOn);
-        $("sfx-label").textContent = sfxOn ? "ON" : "OFF";
-        $("sfx-label").className = sfxOn ? "" : "off";
-        if (sfxOn) {
-          SFX.coin();
-          showToast("AUDIO 16-BIT: ON");
-        }
-      });
-
-      /* ===== NAVIGASI TOMBOL ===== */
-      document.querySelectorAll(".btn, .toggle").forEach((el) => {
-        el.addEventListener("mouseenter", () => SFX.blip());
-      });
-
-      [$("btn-back"), $("btn-menu")].forEach((btn) => {
-        if (!btn) return;
-        btn.addEventListener("click", function (e) {
-          e.preventDefault();
-          const tujuan = this.href;
-          SFX.blip();
-          setTimeout(() => { window.location.href = tujuan; }, 150);
-        });
-      });
-
-      const btnPlay = $("btn-play");
-      if (btnPlay) {
-        btnPlay.addEventListener("click", function (e) {
-          e.preventDefault();
-          const tujuan = this.href;
-          SFX.powerup();
-          setTimeout(() => { window.location.href = tujuan; }, 480);
-        });
+        document.addEventListener("pointerdown", unlockAudio);
+        document.addEventListener("keydown", unlockAudio);
+        document.addEventListener("click", unlockAudio);
       }
     })();
   </script>

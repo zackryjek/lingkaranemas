@@ -3,11 +3,393 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Stellar Temperature Classifier (A07) - 16-Bit Edition</title>
+    <title>{{ JUDUL }} - 16-Bit Edition</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Silkscreen:wght@400;700&family=VT323&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <style>
+        /* ===== PANEL PENJELASAN HASIL SCAN ===== */
+        .explain-panel {
+            background: #141829;
+            border: 3px solid #3b4d80;
+            box-shadow: 4px 4px 0 #0b0c12;
+            padding: 14px 16px;
+            margin: 14px 0 20px;
+        }
+        .explain-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+            border-bottom: 2px solid #29366f;
+            padding-bottom: 8px;
+            margin-bottom: 12px;
+        }
+        .explain-title {
+            font-family: 'Press Start 2P', monospace;
+            font-size: 0.68rem;
+            color: #ffcd75;
+            margin: 0;
+        }
+        .explain-link {
+            font-family: 'Silkscreen', monospace;
+            font-size: 0.72rem;
+            color: #73eff7;
+            text-decoration: none;
+            border: 2px solid #73eff7;
+            padding: 3px 8px;
+        }
+        .explain-link:hover {
+            background: #73eff7;
+            color: #141013;
+        }
+        .explain-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 12px;
+        }
+        .explain-box {
+            background: #1a1f36;
+            border: 2px solid #2e3b66;
+            padding: 10px 12px;
+        }
+        .explain-box-tag {
+            font-family: 'Silkscreen', monospace;
+            font-size: 0.72rem;
+            color: #38b764;
+            display: block;
+            margin-bottom: 4px;
+        }
+        .explain-box h4 {
+            font-family: 'Press Start 2P', monospace;
+            font-size: 0.62rem;
+            color: #f4f4f4;
+            margin: 0 0 8px;
+            line-height: 1.4;
+        }
+        .explain-box p {
+            font-family: 'VT323', monospace;
+            font-size: 1.28rem;
+            line-height: 1.3;
+            color: #d8e1f0;
+            margin: 0;
+        }
+        .explain-note {
+            margin-top: 10px;
+            padding: 8px 10px;
+            background: #231d2b;
+            border-left: 4px solid #ef7d57;
+            font-family: 'VT323', monospace;
+            font-size: 1.22rem;
+            line-height: 1.3;
+            color: #ffd6c9;
+        }
+
+        /* ===== PRESET BINTANG & KALKULATOR FISIKA OTOMATIS ===== */
+        .preset-bar {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 5px;
+            margin-bottom: 10px;
+            padding: 6px 8px;
+            background: rgba(20, 16, 19, 0.12);
+            border: 2px dashed #5c5346;
+        }
+        .preset-label {
+            font-family: 'Silkscreen', monospace;
+            font-size: 0.62rem;
+            color: #141013;
+            font-weight: 700;
+            margin-right: 4px;
+        }
+        .preset-btn {
+            font-family: 'Silkscreen', monospace;
+            font-size: 0.6rem;
+            padding: 4px 7px;
+            background: #1a1c2c;
+            color: #ffcd75;
+            border: 2px solid #141013;
+            box-shadow: 2px 2px 0 #141013;
+            cursor: pointer;
+        }
+        .preset-btn:hover {
+            background: #29366f;
+            color: #73eff7;
+        }
+        .auto-calc-row {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            margin: 4px 0 10px;
+            font-family: 'Silkscreen', monospace;
+            font-size: 0.64rem;
+            color: #141013;
+            cursor: pointer;
+            user-select: none;
+        }
+        .auto-calc-row input {
+            width: 15px;
+            height: 15px;
+            accent-color: #29366f;
+            cursor: pointer;
+        }
+        .btn:disabled {
+            opacity: 0.65;
+            cursor: wait;
+        }
+
+        /* ===== PENINGKATAN VISUAL BINTANG DETAIL ===== */
+        .star-stage-box {
+            position: relative;
+            width: 124px;
+            height: 124px;
+            flex-shrink: 0;
+            background: #080a14;
+            border: 3px solid #29366f;
+            box-shadow: inset 0 0 18px rgba(0, 0, 0, 0.9);
+            overflow: hidden;
+        }
+        .star-stage-box .star-canvas {
+            width: 100% !important;
+            height: 100% !important;
+            display: block;
+            image-rendering: pixelated;
+        }
+        .star-hud-badge {
+            position: absolute;
+            bottom: 3px;
+            left: 4px;
+            right: 4px;
+            display: flex;
+            justify-content: space-between;
+            font-family: 'Silkscreen', monospace;
+            font-size: 0.56rem;
+            color: #ffcd75;
+            text-shadow: 1px 1px 0 #000, -1px -1px 0 #000;
+            pointer-events: none;
+        }
+
+        /* ===== PENINGKATAN PANEL GRAFIK GANDA & ANALISIS TEMPERATUR ===== */
+        .chart-mode-tabs {
+            display: flex;
+            gap: 6px;
+            margin: 8px 0 10px;
+            border-bottom: 2px solid #29366f;
+            padding-bottom: 8px;
+        }
+        .mode-tab-btn {
+            font-family: 'Press Start 2P', monospace;
+            font-size: 0.54rem;
+            padding: 7px 10px;
+            background: #141013;
+            color: #94b0c2;
+            border: 2px solid #29366f;
+            cursor: pointer;
+        }
+        .mode-tab-btn.active {
+            background: #38b764;
+            color: #141013;
+            border-color: #f4f4f4;
+        }
+        .chart-toolbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 8px;
+        }
+        .scale-btn-group {
+            display: inline-flex;
+            gap: 4px;
+        }
+        .scale-btn {
+            font-family: 'Press Start 2P', monospace;
+            font-size: 0.52rem;
+            padding: 6px 8px;
+            background: #141013;
+            color: #94b0c2;
+            border: 2px solid #29366f;
+            cursor: pointer;
+        }
+        .scale-btn.active {
+            background: #29366f;
+            color: #ffcd75;
+            border-color: #ffcd75;
+        }
+        .wien-pill {
+            font-family: 'Silkscreen', monospace;
+            font-size: 0.68rem;
+            color: #73eff7;
+            background: #141013;
+            border: 2px solid #29366f;
+            padding: 4px 8px;
+        }
+        #stellarChart,
+        #hrDiagramCanvas {
+            width: 100% !important;
+            height: 220px !important;
+            display: block;
+        }
+        .spectrum-wrap {
+            margin-top: 10px;
+            padding: 8px;
+            background: #141013;
+            border: 2px solid #29366f;
+        }
+        .spectrum-labels {
+            display: flex;
+            justify-content: space-between;
+            font-family: 'Silkscreen', monospace;
+            font-size: 0.58rem;
+            color: #94b0c2;
+            margin-bottom: 4px;
+        }
+        .spectrum-bar {
+            position: relative;
+            height: 12px;
+            border: 2px solid #000;
+            background: linear-gradient(
+                90deg,
+                #4c1d95 0%,
+                #3b82f6 22%,
+                #06b6d4 36%,
+                #22c55e 48%,
+                #eab308 60%,
+                #f97316 72%,
+                #ef4444 84%,
+                #450a0a 100%
+            );
+        }
+        .spectrum-needle {
+            position: absolute;
+            top: -4px;
+            bottom: -4px;
+            width: 3px;
+            background: #ffffff;
+            box-shadow: 0 0 6px #ffcd75, 0 0 2px #000;
+            transition: left 0.25s ease;
+        }
+        .thermal-kpis {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 6px;
+            margin-top: 8px;
+        }
+        .kpi-mini {
+            background: #141013;
+            border: 2px solid #29366f;
+            padding: 6px 7px;
+        }
+        .kpi-mini-lbl {
+            display: block;
+            font-family: 'Silkscreen', monospace;
+            font-size: 0.54rem;
+            color: #94b0c2;
+            margin-bottom: 3px;
+        }
+        .kpi-mini-val {
+            font-family: 'Press Start 2P', monospace;
+            font-size: 0.58rem;
+            color: #ffcd75;
+        }
+        .ref-table-box {
+            margin-top: 8px;
+            max-height: 145px;
+            overflow-y: auto;
+            border: 2px solid #29366f;
+            background: #141013;
+        }
+        .ref-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-family: 'VT323', monospace;
+            font-size: 1.05rem;
+            text-align: left;
+        }
+        .ref-table th {
+            position: sticky;
+            top: 0;
+            background: #1f274d;
+            color: #73eff7;
+            font-family: 'Silkscreen', monospace;
+            font-size: 0.56rem;
+            padding: 5px 7px;
+            border-bottom: 2px solid #29366f;
+        }
+        .ref-table td {
+            padding: 3px 7px;
+            border-bottom: 1px solid #1e243b;
+            color: #e2e8f0;
+        }
+        .ref-table tr.row-highlight {
+            background: rgba(56, 183, 100, 0.24);
+            outline: 1px solid #38b764;
+        }
+        .color-chip {
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            margin-right: 5px;
+            border: 1px solid #000;
+            vertical-align: middle;
+        }
+
+        /* ===== FILTER & PENCARIAN ROSTER STARS.CSV ===== */
+        .roster-controls {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            margin: 10px 0 12px;
+            padding: 10px;
+            background: #141829;
+            border: 2px solid #29366f;
+        }
+        .roster-search {
+            flex: 1;
+            min-width: 210px;
+            font-family: 'Silkscreen', monospace;
+            font-size: 0.72rem;
+            padding: 7px 10px;
+            background: #0d101d;
+            color: #f4f4f4;
+            border: 2px solid #3b4d80;
+        }
+        .roster-search:focus {
+            outline: none;
+            border-color: #ffcd75;
+        }
+        .class-filter-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 4px;
+            align-items: center;
+        }
+        .filter-pill {
+            font-family: 'Press Start 2P', monospace;
+            font-size: 0.54rem;
+            padding: 6px 8px;
+            background: #1a1c2c;
+            color: #94b0c2;
+            border: 2px solid #3b4d80;
+            cursor: pointer;
+        }
+        .filter-pill.active {
+            background: #ffcd75;
+            color: #141013;
+            border-color: #f4f4f4;
+        }
+        .roster-count-badge {
+            font-family: 'Silkscreen', monospace;
+            font-size: 0.68rem;
+            color: #73eff7;
+        }
+    </style>
 </head>
 <body>
     <div id="crt-screen" class="crt-overlay" aria-hidden="true"></div>
@@ -22,13 +404,13 @@
                 </div>
                 <div>
                     <h1>STELLAR CLASSIFIER</h1>
-                    <p>Hukum Wien + Klasifikasi Harvard + Random Forest &mdash; model terlatih dari <strong>{{ dataset|length }}</strong> bintang</p>
+                    <p>{{ JUDUL }} &mdash; model terlatih dari <strong>{{ dataset|length }}</strong> bintang</p>
                 </div>
             </div>
             <div class="hud-right">
                 <span class="badge" id="status-badge">&#9679; JS BELUM AKTIF</span>
                 <button type="button" class="toggle" id="btn-crt">CRT: <span id="crt-label">ON</span></button>
-                <button type="button" class="toggle" id="btn-sfx">SFX: <span id="sfx-label">ON</span></button>
+                <button type="button" class="toggle" id="btn-sfx">SFX/BGM: <span id="sfx-label">ON</span></button>
             </div>
         </header>
 
@@ -57,9 +439,46 @@
             </div>
         </div>
 
+        <!-- KOTAK PENJELASAN OTOMATIS SETIAP HASIL SCAN -->
+        <section class="explain-panel" aria-live="polite">
+            <div class="explain-header">
+                <h2 class="explain-title">&#128214; INTERPRETASI HASIL SCAN</h2>
+                <a href="{{ url_for('teori') }}" class="explain-link">BUKA TEORI LENGKAP &#9654;</a>
+            </div>
+            <div class="explain-grid">
+                <div class="explain-box">
+                    <span class="explain-box-tag">01 // KELAS SPEKTRAL</span>
+                    <h4 id="exp-kelas-judul">Belum Ada Data Spektral</h4>
+                    <p id="exp-kelas-isi">Masukkan parameter suhu bintang lalu tekan <strong>SCAN BINTANG</strong> untuk melihat arti kelas spektral Harvard &amp; prediksi AI (warna cahaya, ciri atmosfer, dan contoh bintang).</p>
+                </div>
+                <div class="explain-box">
+                    <span class="explain-box-tag">02 // FASE EVOLUSI BINTANG</span>
+                    <h4 id="exp-fase-judul">Belum Ada Data Evolusi</h4>
+                    <p id="exp-fase-isi">Model Random Forest akan memetakan kombinasi Suhu (T), Luminositas (L), Radius (R), dan Magnitudo Absolut (A_M) untuk menjelaskan tahap kehidupan bintang.</p>
+                </div>
+                <div class="explain-box">
+                    <span class="explain-box-tag">03 // PUNCAK RADIASI (WIEN)</span>
+                    <h4 id="exp-wien-judul">Menunggu Panjang Gelombang</h4>
+                    <p id="exp-wien-isi">Hukum Pergeseran Wien menghitung panjang gelombang emisi terkuat bintang (&lambda;<sub>max</sub>) untuk menentukan pita radiasi dominannya.</p>
+                </div>
+            </div>
+            <div class="explain-note" id="exp-diff-note" hidden></div>
+        </section>
+
         <div class="main-panel">
             <div class="rpg-cream control-box">
                 <h3>INPUT PARAMETER BINTANG</h3>
+
+                <!-- PRESET BINTANG TERKENAL -->
+                <div class="preset-bar">
+                    <span class="preset-label">PRESET:</span>
+                    <button type="button" class="preset-btn" data-preset="sun">MATAHARI (G)</button>
+                    <button type="button" class="preset-btn" data-preset="sirius">SIRIUS A (A)</button>
+                    <button type="button" class="preset-btn" data-preset="rigel">RIGEL (B)</button>
+                    <button type="button" class="preset-btn" data-preset="betelgeuse">BETELGEUSE (M)</button>
+                    <button type="button" class="preset-btn" data-preset="siriusb">SIRIUS B (WD)</button>
+                </div>
+
                 <div class="form-grid">
                     <div class="form-group">
                         <label for="input-suhu">SUHU PERMUKAAN (K) *</label>
@@ -79,6 +498,12 @@
                     </div>
                 </div>
 
+                <!-- OPSI KALKULATOR STEFAN-BOLTZMANN OTOMATIS -->
+                <label class="auto-calc-row" title="Otomatis menghitung Luminositas (L/L☉) dari rumus Stefan-Boltzmann saat Suhu atau Radius diketik">
+                    <input type="checkbox" id="chk-auto-physics">
+                    <span>Auto-hitung L &amp; A<sub>M</sub> dari T &amp; R (Stefan-Boltzmann)</span>
+                </label>
+
                 <div class="btn-group">
                     <button type="button" class="btn" id="btn-hitung">&#9654; SCAN BINTANG</button>
                     <button type="button" class="btn btn-secondary" id="btn-reset">RESET</button>
@@ -87,29 +512,111 @@
                 <p id="warn-msg" class="warn-text"></p>
 
                 <div class="star-preview-container">
-                    <canvas id="star-canvas" class="star-canvas" width="114" height="114"></canvas>
+                    <div class="star-stage-box">
+                        <canvas id="star-canvas" class="star-canvas" width="62" height="62"></canvas>
+                        <div class="star-hud-badge">
+                            <span id="hud-star-cls">KLS -</span>
+                            <span id="hud-star-rad">1.0 R☉</span>
+                        </div>
+                    </div>
                     <p id="res-deskripsi">Isi <strong>Suhu (K)</strong> (plus L, R, A_M bila ada) atau klik satu bintang di roster bawah untuk mulai scan.</p>
                 </div>
             </div>
 
             <div class="rpg-dark chart-box">
-                <h3>PERBANDINGAN TEMPERATUR KELAS SPEKTRAL</h3>
+                <h3>ANALISIS SPEKTRAL &amp; TEMPERATUR</h3>
+
+                <!-- TAB MODE GRAFIK: TEMPERATUR VS DIAGRAM H-R -->
+                <div class="chart-mode-tabs" role="tablist">
+                    <button type="button" class="mode-tab-btn active" id="tab-mode-temp">BAR TEMPERATUR</button>
+                    <button type="button" class="mode-tab-btn" id="tab-mode-hr">DIAGRAM H-R (T vs L)</button>
+                </div>
+
+                <div class="chart-toolbar" id="temp-scale-toolbar">
+                    <div class="scale-btn-group" role="group" aria-label="Mode Skala Grafik">
+                        <button type="button" class="scale-btn active" id="btn-scale-linear">LINEAR</button>
+                        <button type="button" class="scale-btn" id="btn-scale-log">LOGARITMIK</button>
+                    </div>
+                    <div class="wien-pill" id="wien-pill">&lambda;<sub>max</sub>: - nm</div>
+                </div>
+
                 <canvas id="stellarChart"></canvas>
+                <canvas id="hrDiagramCanvas" hidden></canvas>
+
+                <!-- Pita Spektrum Puncak Emisi Wien -->
+                <div class="spectrum-wrap">
+                    <div class="spectrum-labels">
+                        <span>UV (&lt;380nm)</span>
+                        <span>SPEKTRUM PUNCAK WIEN</span>
+                        <span>IR (&gt;750nm)</span>
+                    </div>
+                    <div class="spectrum-bar">
+                        <div class="spectrum-needle" id="spectrum-needle" style="left: 50%;"></div>
+                    </div>
+                </div>
+
+                <!-- 3 Kartu Komparasi Fisis -->
+                <div class="thermal-kpis">
+                    <div class="kpi-mini">
+                        <span class="kpi-mini-lbl">RASIO MATAHARI</span>
+                        <span class="kpi-mini-val" id="kpi-solar-temp">- &times; T☉</span>
+                    </div>
+                    <div class="kpi-mini">
+                        <span class="kpi-mini-lbl">FLUKS (&sigma;T&#8308;)</span>
+                        <span class="kpi-mini-val" id="kpi-solar-flux">- &times; F☉</span>
+                    </div>
+                    <div class="kpi-mini">
+                        <span class="kpi-mini-lbl">SELISIH KELAS</span>
+                        <span class="kpi-mini-val" id="kpi-class-diff">-</span>
+                    </div>
+                </div>
+
+                <!-- Tabel Referensi Kelas Spektral O - M -->
+                <div class="ref-table-box">
+                    <table class="ref-table">
+                        <thead>
+                            <tr>
+                                <th>KLS</th>
+                                <th>SUHU EFEKTIF</th>
+                                <th>&lambda;<sub>max</sub></th>
+                                <th>CIRI &amp; CONTOH</th>
+                            </tr>
+                        </thead>
+                        <tbody id="spectral-ref-body"></tbody>
+                    </table>
+                </div>
             </div>
         </div>
 
         <div class="rpg-window table-panel">
             <h3 style="color:var(--yellow);border-color:#000">ROSTER BINTANG: Stars.csv ({{ dataset|length }} data) &mdash; klik baris untuk scan otomatis</h3>
+
+            <!-- PENCARIAN & FILTER KELAS ROSTER -->
+            <div class="roster-controls">
+                <input type="text" id="roster-search-input" class="roster-search" placeholder="Cari nama / ID bintang (mis. Sirius, HIP...)...">
+                <div class="class-filter-group" id="roster-class-filters">
+                    <button type="button" class="filter-pill active" data-cls="ALL">SEMUA</button>
+                    <button type="button" class="filter-pill" data-cls="O">O</button>
+                    <button type="button" class="filter-pill" data-cls="B">B</button>
+                    <button type="button" class="filter-pill" data-cls="A">A</button>
+                    <button type="button" class="filter-pill" data-cls="F">F</button>
+                    <button type="button" class="filter-pill" data-cls="G">G</button>
+                    <button type="button" class="filter-pill" data-cls="K">K</button>
+                    <button type="button" class="filter-pill" data-cls="M">M</button>
+                </div>
+                <span class="roster-count-badge" id="roster-visible-count">Menampilkan {{ dataset|length }} bintang</span>
+            </div>
+
             <div class="table-scroll">
-                <table>
+                <table id="roster-table">
                     <thead>
                         <tr>
                             <th>NAMA (ID)</th><th>SUHU</th><th>L</th><th>R</th><th>A_M</th><th>KELAS</th><th>FASE</th>
                         </tr>
                     </thead>
-                    <tbody>
+                    <tbody id="roster-tbody">
                         {% for star in dataset %}
-                        <tr class="star-row" onclick="pilihDariTabel({{ star.suhu }}, {{ star.luminositas }}, {{ star.radius }}, {{ star.magnitudo }})">
+                        <tr class="star-row" data-name="{{ star.nama|lower }}" data-cls="{{ star.kelas|upper }}" onclick="pilihDariTabel({{ star.suhu }}, {{ star.luminositas }}, {{ star.radius }}, {{ star.magnitudo }})">
                             <td><strong>{{ star.nama }}</strong></td>
                             <td>{{ star.suhu }} K</td>
                             <td>{{ star.luminositas }}</td>
@@ -134,30 +641,207 @@
     const inputSuhu = $("input-suhu"), inputLum = $("input-lum"), inputRad = $("input-rad"), inputAm = $("input-am");
     const errorMsg = $("error-msg"), warnMsg = $("warn-msg");
 
-    // Tampilkan error JS di layar supaya mudah dilacak
     window.addEventListener("error", function (e) {
         errorMsg.textContent = "JS ERROR: " + e.message;
     });
 
-    /* ===== AUDIO 8-BIT ===== */
-    let audioCtx = null, sfxOn = true;
+    /* ===== ENSIKLOPEDIA PENJELASAN KELAS & FASE BINTANG ===== */
+    const INFO_KELAS = {
+        O: {
+            judul: "Kelas O — Bintang Raksasa Biru Super Panas (> 30.000 K)",
+            teks: "Bintang paling panas dan langka di galaksi. Memancarkan cahaya biru terang dan radiasi ultraviolet (UV) ekstrem, dengan garis serapan helium terionisasi (He II) yang kuat. Contoh: Mintaka dan Zeta Puppis."
+        },
+        B: {
+            judul: "Kelas B — Bintang Biru-Putih Bercahaya Terang (10.000 – 30.000 K)",
+            teks: "Bintang bermassa besar yang sangat terang dengan warna biru-putih. Spektrumnya didominasi garis helium netral (He I) dan hidrogen yang mulai menguat. Contoh: Rigel dan Spica."
+        },
+        A: {
+            judul: "Kelas A — Bintang Putih Hidrogen Kuat (7.500 – 10.000 K)",
+            teks: "Tampak berwarna putih bersih dengan garis deret Balmer hidrogen paling kuat di antara semua kelas spektral. Banyak di antaranya berotasi sangat cepat. Contoh: Sirius dan Vega."
+        },
+        F: {
+            judul: "Kelas F — Bintang Kuning-Putih (6.000 – 7.500 K)",
+            teks: "Sedikit lebih panas dari Matahari dan berwarna putih kekuningan. Garis hidrogen mulai melemah sementara garis kalsium terionisasi (Ca II) dan logam ringan menguat. Contoh: Procyon."
+        },
+        G: {
+            judul: "Kelas G — Bintang Katai Kuning Tipe Matahari (5.200 – 6.000 K)",
+            teks: "Bintang berwarna kuning hangat seperti Matahari kita (kelas G2 V, suhu 5.772 K). Garis serapan kalsium (Ca II) dan logam netral terlihat sangat jelas. Contoh: Matahari dan Alpha Centauri A."
+        },
+        K: {
+            judul: "Kelas K — Bintang Oranye Hangat & Stabil (3.700 – 5.200 K)",
+            teks: "Lebih dingin dan sedikit lebih redup daripada Matahari, memancarkan cahaya jingga/oranye. Spektrumnya didominasi garis logam netral (besi, natrium) dan pita molekul mulai muncul. Bintang kelas K sangat stabil dan berumur panjang. Contoh: Arcturus dan Aldebaran."
+        },
+        M: {
+            judul: "Kelas M — Bintang Merah Dingin (< 3.700 K)",
+            teks: "Kelas bintang paling dingin dan paling melimpah di Bima Sakti (sekitar 75% bintang di sekitar Matahari). Suhunya cukup rendah sehingga molekul titanium oksida (TiO) terbentuk di atmosfernya dan memberi warna merah. Contoh: Proxima Centauri dan Betelgeuse."
+        }
+    };
+
+    const INFO_FASE = {
+        "RED DWARF": {
+            judul: "Red Dwarf (Katai Merah — Deret Utama Bermassa Kecil)",
+            teks: "Bintang deret utama kelas M yang kecil, dingin, dan berumur sangat panjang (hingga triliunan tahun). Karena membakar hidrogen dengan sangat hemat, luminositasnya jauh lebih redup daripada Matahari."
+        },
+        "WHITE DWARF": {
+            judul: "White Dwarf (Katai Putih — Sisa Inti Bintang)",
+            teks: "Tahap akhir evolusi bintang bermassa rendah hingga menengah (seperti Matahari) setelah melepaskan selubung nebula planetnya. Ukurannya sangat padat seukuran Bumi (radius ~0,01 R☉) sehingga tampak sangat panas namun redup."
+        },
+        "MAIN SEQUENCE": {
+            judul: "Main Sequence (Bintang Deret Utama)",
+            teks: "Fase stabil terpanjang dalam hidup bintang (sekitar 90% umurnya), di mana inti bintang secara aktif melakukan fusi nuklir mengubah hidrogen menjadi helium untuk menahan gaya gravitasi."
+        },
+        "SUBGIANT": {
+            judul: "Subgiant (Bintang Sub-Raksasa)",
+            teks: "Tahap transisi ketika hidrogen di inti bintang mulai habis sehingga selubung luarnya mulai mendingin dan mengembang sebelum memasuki fase raksasa penuh."
+        },
+        "RED GIANT": {
+            judul: "Red Giant (Bintang Raksasa Merah)",
+            teks: "Bintang yang telah kehabisan hidrogen di intinya dan membakar helium/hidrogen di kulit luar, menyebabkan atmosfernya mengembang besar dengan permukaan jingga-kemerahan."
+        },
+        "SUPERGIANT": {
+            judul: "Supergiant (Bintang Maharaksasa)",
+            teks: "Bintang bermassa besar yang telah kehabisan hidrogen di intinya sehingga selubung luarnya mengembang drastis (radius puluhan hingga ratusan kali Matahari) dengan luminositas 1.000 hingga 1.000.000 kali Matahari."
+        },
+        "HYPERGIANT": {
+            judul: "Hypergiant (Bintang Hiperraksasa Ekstrem)",
+            teks: "Bintang paling masif, paling besar, dan paling terang yang dikenal di alam semesta (luminositas bisa mencapai jutaan kali Matahari). Sangat tidak stabil dan mengalami kehilangan massa besar-besaran sebelum meledak sebagai supernova."
+        }
+    };
+
+    function updatePenjelasan(data) {
+        const kelasUtama = (data.ml_kelas || data.kelas_teori || "").toUpperCase();
+        const kelasTeori = (data.kelas_teori || "").toUpperCase();
+        const faseKey = (data.ml_fase || "").split(" (")[0].trim().toUpperCase();
+        const lam = parseFloat(data.lambda_max);
+
+        const infoK = INFO_KELAS[kelasUtama];
+        if (infoK) {
+            $("exp-kelas-judul").textContent = infoK.judul;
+            $("exp-kelas-isi").textContent = infoK.teks;
+        } else {
+            $("exp-kelas-judul").textContent = "Kelas Spektral " + kelasUtama;
+            $("exp-kelas-isi").textContent = "Klasifikasi spektral berdasarkan temperatur efektif permukaan bintang.";
+        }
+
+        const infoF = INFO_FASE[faseKey];
+        if (infoF) {
+            $("exp-fase-judul").textContent = infoF.judul;
+            $("exp-fase-isi").textContent = infoF.teks;
+        } else {
+            $("exp-fase-judul").textContent = faseKey || "Fase Evolusi Bintang";
+            $("exp-fase-isi").textContent = "Diprediksi oleh Random Forest dari gabungan parameter Suhu (T), Luminositas (L), Radius (R), dan Magnitudo Absolut (A_M).";
+        }
+
+        if (!isNaN(lam)) {
+            let pita = "";
+            if (lam < 380) {
+                pita = "berada di pita Ultraviolet (UV) karena suhunya sangat tinggi (tidak terlihat langsung oleh mata manusia, namun tetap memancarkan ekor cahaya biru yang kuat).";
+            } else if (lam <= 750) {
+                pita = "jatuh tepat di dalam pita Cahaya Tampak (380 – 750 nm) yang dapat ditangkap langsung oleh mata manusia.";
+            } else {
+                pita = "bergeser ke pita Inframerah (IR > 750 nm) karena suhunya relatif dingin, sehingga energi panasnya lebih dominan daripada cahaya tampak dan bintang terlihat kemerahan.";
+            }
+            $("exp-wien-judul").textContent = "Puncak Emisi: " + lam + " nm";
+            $("exp-wien-isi").textContent = "Menurut Hukum Pergeseran Wien, pada suhu " + data.suhu + " K intensitas radiasi maksimum bintang berada di panjang gelombang " + lam + " nm. Nilai ini " + pita;
+        }
+
+        const diffNote = $("exp-diff-note");
+        if (kelasTeori && kelasUtama && kelasTeori !== kelasUtama) {
+            diffNote.hidden = false;
+            diffNote.innerHTML = "<strong>Catatan Perbandingan:</strong> Secara <em>Teori Harvard</em> (berdasarkan suhu " + data.suhu + " K saja), bintang ini masuk <strong>Kelas " + kelasTeori + "</strong>, sedangkan <em>Prediksi AI</em> mengelompokkannya ke <strong>Kelas " + kelasUtama + "</strong> karena model juga mempertimbangkan kombinasi Luminositas (L), Radius (R), dan Magnitudo Absolut (A_M) dari pola data HYG.";
+        } else {
+            diffNote.hidden = true;
+        }
+    }
+
+    function resetPenjelasan() {
+        $("exp-kelas-judul").textContent = "Belum Ada Data Spektral";
+        $("exp-kelas-isi").innerHTML = "Masukkan parameter suhu bintang lalu tekan <strong>SCAN BINTANG</strong> untuk melihat arti kelas spektral Harvard &amp; prediksi AI (warna cahaya, ciri atmosfer, dan contoh bintang).";
+        $("exp-fase-judul").textContent = "Belum Ada Data Evolusi";
+        $("exp-fase-isi").textContent = "Model Random Forest akan memetakan kombinasi Suhu (T), Luminositas (L), Radius (R), dan Magnitudo Absolut (A_M) untuk menjelaskan tahap kehidupan bintang.";
+        $("exp-wien-judul").textContent = "Menunggu Panjang Gelombang";
+        $("exp-wien-isi").innerHTML = "Hukum Pergeseran Wien menghitung panjang gelombang emisi terkuat bintang (&lambda;<sub>max</sub>) untuk menentukan pita radiasi dominannya.";
+        $("exp-diff-note").hidden = true;
+    }
+
+    /* ===== PRESET BINTANG & KALKULATOR FISIKA OTOMATIS ===== */
+    const STAR_PRESETS = {
+        sun:        { name: "Matahari",       suhu: 5772,  lum: 1.0,      rad: 1.0,     am: 4.83 },
+        sirius:     { name: "Sirius A",       suhu: 9940,  lum: 25.4,     rad: 1.71,    am: 1.42 },
+        rigel:      { name: "Rigel",          suhu: 12100, lum: 120000,   rad: 78.9,    am: -7.84 },
+        betelgeuse: { name: "Betelgeuse",     suhu: 3500,  lum: 126000,   rad: 764,     am: -5.85 },
+        siriusb:    { name: "Sirius B (WD)",  suhu: 25200, lum: 0.056,    rad: 0.0084,  am: 11.18 }
+    };
+
+    document.querySelectorAll(".preset-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+            const p = STAR_PRESETS[btn.dataset.preset];
+            if (!p) return;
+            inputSuhu.value = p.suhu;
+            inputLum.value = p.lum;
+            inputRad.value = p.rad;
+            inputAm.value = p.am;
+            SFX.blip();
+            showToast("PRESET DIMUAT: " + p.name.toUpperCase());
+            jalankanKlasifikasi();
+        });
+    });
+
+    function autoComputeStefanBoltzmann() {
+        if (!$("chk-auto-physics").checked) return;
+        const T = parseFloat(inputSuhu.value);
+        if (!T || T <= 0) return;
+        const R = parseFloat(inputRad.value) || 1.0;
+        if (!inputRad.value) inputRad.value = "1";
+
+        const L = Math.pow(R, 2) * Math.pow(T / 5772, 4);
+        const M = 4.83 - 2.5 * Math.log10(Math.max(L, 1e-8));
+
+        inputLum.value = L >= 100 ? L.toFixed(2) : L.toPrecision(4);
+        inputAm.value = M.toFixed(2);
+    }
+
+    inputSuhu.addEventListener("input", autoComputeStefanBoltzmann);
+    inputRad.addEventListener("input", autoComputeStefanBoltzmann);
+    $("chk-auto-physics").addEventListener("change", () => {
+        if ($("chk-auto-physics").checked) {
+            autoComputeStefanBoltzmann();
+            showToast("KALKULATOR STEFAN-BOLTZMANN AKTIF");
+        }
+    });
+
+    /* ===== AUDIO 8-BIT & BACKSOUND OBSERVATORY ===== */
+    const BGM_KEY = "stellar_a07_bgm_enabled";
+    const STEP_KEY = "stellar_a07_bgm_step";
+    let audioCtx = null;
+    let sfxOn = localStorage.getItem(BGM_KEY) !== "0";
+    let bgmTimer = null;
+    let bgmStep = parseInt(sessionStorage.getItem(STEP_KEY) || "0", 10) || 0;
+
+    function getAudioCtx() {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!audioCtx) audioCtx = new AC();
+        if (audioCtx.state === "suspended") audioCtx.resume();
+        return audioCtx;
+    }
+
     function tone(freq, type, dur, vol, slideTo) {
         if (!sfxOn) return;
         try {
-            const AC = window.AudioContext || window.webkitAudioContext;
-            audioCtx = audioCtx || new AC();
-            if (audioCtx.state === "suspended") audioCtx.resume();
-            const t = audioCtx.currentTime;
-            const osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
+            const ctx = getAudioCtx();
+            if (ctx.state !== "running") return;
+            const t = ctx.currentTime;
+            const osc = ctx.createOscillator(), gain = ctx.createGain();
             osc.type = type || "square";
             osc.frequency.setValueAtTime(freq, t);
             if (slideTo) osc.frequency.exponentialRampToValueAtTime(slideTo, t + dur);
             gain.gain.setValueAtTime(vol || 0.06, t);
             gain.gain.exponentialRampToValueAtTime(0.001, t + dur);
-            osc.connect(gain); gain.connect(audioCtx.destination);
+            osc.connect(gain); gain.connect(ctx.destination);
             osc.start(); osc.stop(t + dur);
-        } catch (e) { /* diabaikan */ }
+        } catch (e) {}
     }
+
     const SFX = {
         blip: () => tone(520, "square", 0.05),
         confirm: () => { tone(587, "square", 0.07); setTimeout(() => tone(880, "square", 0.14), 70); },
@@ -166,6 +850,72 @@
         type: () => tone(740, "square", 0.02, 0.02),
         powerup: () => [330, 392, 659, 523, 587, 784].forEach((n, i) => setTimeout(() => tone(n, "square", 0.09), i * 75))
     };
+
+    const N = {
+        _: 0,
+        A2: 110.00, C3: 130.81, D3: 146.83, E3: 164.81, F3: 174.61, G3: 196.00, A3: 220.00,
+        C4: 261.63, D4: 293.66, E4: 329.63, F4: 349.23, G4: 392.00, A4: 440.00, B4: 493.88,
+        C5: 523.25, D5: 587.33, E5: 659.25
+    };
+    const BGM_MELODY = [
+        N.E4, N._,  N.G4, N.A4,  N.C5, N._,  N.B4, N.G4,
+        N.A4, N._,  N.E4, N._,   N.D4, N._,  N.E4, N._,
+        N.F4, N._,  N.A4, N.C5,  N.D5, N._,  N.C5, N.A4,
+        N.G4, N._,  N.E4, N.D4,  N.C4, N._,  N._,  N._
+    ];
+    const BGM_BASS = [
+        N.A2, N._,  N.E3, N._,   N.A2, N._,  N.E3, N._,
+        N.F3, N._,  N.C3, N._,   N.G3, N._,  N.D3, N._,
+        N.F3, N._,  N.C3, N._,   N.D3, N._,  N.A2, N._,
+        N.G3, N._,  N.G3, N._,   N.C3, N._,  N.G3, N._
+    ];
+
+    function playBgmStep() {
+        if (!sfxOn) return;
+        const idxNow = bgmStep % BGM_MELODY.length;
+        const mel = BGM_MELODY[idxNow];
+        const bass = BGM_BASS[idxNow];
+        if (mel) tone(mel, "triangle", 0.30, 0.085);
+        if (bass) tone(bass, "sine", 0.34, 0.10);
+        bgmStep = (idxNow + 1) % BGM_MELODY.length;
+        sessionStorage.setItem(STEP_KEY, String(bgmStep));
+    }
+
+    async function startBgm() {
+        if (!sfxOn || bgmTimer) return;
+        try {
+            const ctx = getAudioCtx();
+            if (ctx.state === "suspended") await ctx.resume();
+            if (ctx.state !== "running") return;
+            playBgmStep();
+            bgmTimer = setInterval(playBgmStep, 310);
+        } catch (e) {}
+    }
+
+    function stopBgm() {
+        if (bgmTimer) {
+            clearInterval(bgmTimer);
+            bgmTimer = null;
+        }
+    }
+
+    $("sfx-label").textContent = sfxOn ? "ON" : "OFF";
+    $("sfx-label").className = sfxOn ? "" : "off";
+
+    if (sfxOn) {
+        startBgm();
+        const unlockBgm = async () => {
+            if (sfxOn && !bgmTimer) await startBgm();
+            if (bgmTimer) {
+                document.removeEventListener("pointerdown", unlockBgm);
+                document.removeEventListener("keydown", unlockBgm);
+                document.removeEventListener("click", unlockBgm);
+            }
+        };
+        document.addEventListener("pointerdown", unlockBgm);
+        document.addEventListener("keydown", unlockBgm);
+        document.addEventListener("click", unlockBgm);
+    }
 
     /* ===== TOAST & TOGGLE ===== */
     let toastTimer = null, typeTimer = null;
@@ -182,131 +932,457 @@
         off ? SFX.blip() : SFX.confirm();
         showToast(off ? "MODE PIKSEL BERSIH (CRT OFF)" : "SCANLINE CRT AKTIF");
     });
-    $("btn-sfx").addEventListener("click", () => {
+    $("btn-sfx").addEventListener("click", async () => {
         sfxOn = !sfxOn;
+        localStorage.setItem(BGM_KEY, sfxOn ? "1" : "0");
         $("sfx-label").textContent = sfxOn ? "ON" : "OFF";
         $("sfx-label").className = sfxOn ? "" : "off";
-        if (sfxOn) { SFX.coin(); showToast("AUDIO 16-BIT: ON"); }
+        if (sfxOn) {
+            await startBgm();
+            SFX.coin();
+            showToast("AUDIO & BGM 16-BIT: ON");
+        } else {
+            stopBgm();
+            showToast("AUDIO & BGM 16-BIT: OFF");
+        }
     });
 
-    /* ===== SOUND TOMBOL PANAH KEMBALI KE MENU AWAL ===== */
     const btnBackMenu = $("btn-back-menu");
     if (btnBackMenu) {
         btnBackMenu.addEventListener("click", function (e) {
             e.preventDefault();
             const tujuan = this.href;
             SFX.blip();
-            setTimeout(() => {
-                window.location.href = tujuan;
-            }, 120);
+            setTimeout(() => { window.location.href = tujuan; }, 120);
         });
     }
 
-    /* ===== BINTANG PIXEL (SPRITE DIGAMBAR PER KOTAK) ===== */
-    const G = 19, S = 6, C = 9; // grid 19x19, tiap kotak 6px
-    function rgb(hex) { const n = parseInt(hex.slice(1), 16); return [n >> 16 & 255, n >> 8 & 255, n & 255]; }
+    /* ===== BINTANG PIXEL DETAIL (FOTOSFER, GRANULASI, KORONA & FLARE BERSIH) ===== */
+    function rgb(hex) {
+        const clean = hex.replace("#", "");
+        const n = parseInt(clean.length === 3 ? clean.split("").map(c => c + c).join("") : clean, 16);
+        return [n >> 16 & 255, n >> 8 & 255, n & 255];
+    }
     function mix(hex, target, a) {
         return "rgb(" + rgb(hex).map((v) => Math.round(v + (target - v) * a)).join(",") + ")";
     }
 
-    function drawStar(color) {
-        const cv = $("star-canvas"), x = cv.getContext("2d");
-        cv.width = cv.height = G * S;
-        x.imageSmoothingEnabled = false;
-        x.clearRect(0, 0, cv.width, cv.height);
+    let starState = {
+        color: "#3a4b96",
+        aktif: false,
+        radius: 1.0,
+        fase: "",
+        kelas: "-"
+    };
+    let starTick = 0;
 
-        const cells = {};
-        for (let j = 0; j < G; j++) {
-            for (let i = 0; i < G; i++) {
-                const dx = i - C, dy = j - C, ax = Math.abs(dx), ay = Math.abs(dy);
-                let t = null;
-                if (dx * dx + dy * dy <= 18) {
-                    t = dx + dy < -2 ? "hi" : dx + dy > 3 ? "lo" : "mid";
-                } else if ((ax === 0 && ay <= 8) || (ay === 0 && ax <= 8) ||
-                           (ax <= 1 && ay <= 6) || (ay <= 1 && ax <= 6) ||
-                           (ax === ay && ax >= 4 && ax <= 6)) {
-                    t = "ray";
-                }
-                if (t) cells[i + "," + j] = t;
-            }
-        }
-        const fill = {
-            hi: mix(color, 255, 0.55),
-            mid: color,
-            lo: mix(color, 0, 0.35),
-            ray: mix(color, 255, 0.25)
-        };
-        // Outline hitam 1 kotak di sekeliling bintang
-        for (let j = 0; j < G; j++) {
-            for (let i = 0; i < G; i++) {
-                if (cells[i + "," + j]) continue;
-                if (cells[(i + 1) + "," + j] || cells[(i - 1) + "," + j] ||
-                    cells[i + "," + (j + 1)] || cells[i + "," + (j - 1)]) {
-                    x.fillStyle = "#000";
-                    x.fillRect(i * S, j * S, S, S);
-                }
-            }
-        }
-        Object.keys(cells).forEach((k) => {
-            const p = k.split(",");
-            x.fillStyle = fill[cells[k]];
-            x.fillRect(p[0] * S, p[1] * S, S, S);
-        });
-    }
-
-    function setStar(color, aktif) {
+    function renderDetailedStar() {
         const cv = $("star-canvas");
-        drawStar(color);
-        cv.classList.toggle("pulse", aktif);
-        cv.style.filter = aktif ? "drop-shadow(0 0 12px " + color + ")" : "none";
+        if (!cv) return;
+        const x = cv.getContext("2d");
+        const W = 62, H = 62;
+        const cx = 31, cy = 31;
+        cv.width = W;
+        cv.height = H;
+        x.imageSmoothingEnabled = false;
+        x.clearRect(0, 0, W, H);
+
+        const col = starState.color;
+        const hiCol = mix(col, 255, 0.65);
+        const midHiCol = mix(col, 255, 0.30);
+        const limbCol = mix(col, 0, 0.48);
+        const spotCol = mix(col, 0, 0.72);
+        const coronaCol = mix(col, 255, 0.20);
+
+        const isGiant = /giant|raksasa/i.test(starState.fase) || starState.radius >= 15;
+        const isDwarf = /dwarf|katai/i.test(starState.fase) && starState.radius < 1.2;
+        const baseR = !starState.aktif ? 11 : (isDwarf ? 9 : (isGiant ? 17 : 13));
+        const pulse = starState.aktif ? Math.sin(starTick * 0.22) * 0.65 : 0;
+        const R = baseR + pulse;
+
+        // 1. Bintang mikro latar belakang berkelip
+        const bgStars = [[6, 8], [54, 9], [9, 51], [52, 50], [31, 4], [56, 30], [5, 32], [18, 6]];
+        bgStars.forEach(([bx, by], idx) => {
+            x.fillStyle = (starTick + idx) % 6 === 0 ? "#ffffff" : "#334155";
+            x.fillRect(bx, by, 1, 1);
+        });
+
+        // 2. Korona luar, korona dalam & fotosfer bertekstur plasma
+        for (let py = 0; py < H; py++) {
+            for (let px = 0; px < W; px++) {
+                const dx = px - cx;
+                const dy = py - cy;
+                const dist = Math.sqrt(dx * dx + dy * dy);
+
+                if (starState.aktif && dist > R + 3 && dist <= R + 9) {
+                    if ((px + py + starTick) % 3 === 0) {
+                        x.fillStyle = "rgba(" + rgb(coronaCol).join(",") + ", 0.24)";
+                        x.fillRect(px, py, 1, 1);
+                    }
+                } else if (dist > R && dist <= R + 3) {
+                    x.fillStyle = "rgba(" + rgb(col).join(",") + ", 0.52)";
+                    x.fillRect(px, py, 1, 1);
+                } else if (dist <= R) {
+                    const norm = dist / R;
+                    const gran = Math.sin(px * 0.62 + starTick * 0.28) * Math.cos(py * 0.62 - starTick * 0.22);
+
+                    if (norm > 0.84) {
+                        x.fillStyle = limbCol;
+                    } else if (norm < 0.36 && gran > -0.25) {
+                        x.fillStyle = hiCol;
+                    } else if (gran > 0.34) {
+                        x.fillStyle = midHiCol;
+                    } else if (starState.aktif && gran < -0.58 && norm < 0.72) {
+                        x.fillStyle = spotCol;
+                    } else {
+                        x.fillStyle = col;
+                    }
+                    x.fillRect(px, py, 1, 1);
+                }
+            }
+        }
+
+        // 3. Lidah Api Korona (Solar Prominence / Flare) berputar di tepi bintang
+        if (starState.aktif) {
+            const flareCount = isGiant ? 6 : 4;
+            for (let f = 0; f < flareCount; f++) {
+                const ang = (f / flareCount) * Math.PI * 2 + starTick * 0.07;
+                const len = 3 + Math.round(Math.sin(starTick * 0.35 + f * 1.9) * 2);
+                for (let s = 0; s < len; s++) {
+                    const fx = Math.round(cx + Math.cos(ang) * (R + s));
+                    const fy = Math.round(cy + Math.sin(ang) * (R + s));
+                    x.fillStyle = s < 2 ? hiCol : col;
+                    x.fillRect(fx, fy, 1, 1);
+                }
+            }
+        }
     }
 
-    /* ===== GRAFIK PERBANDINGAN (CANVAS PIXEL, TANPA LIBRARY) ===== */
-    const KELAS = [["O", 35000, "#41a6f6"], ["B", 20000, "#9be0ff"], ["A", 8750, "#f4f4f4"],
-                   ["F", 6750, "#fff0a8"], ["G", 5600, "#ffcd75"], ["K", 4450, "#ef7d57"], ["M", 3000, "#b13e53"]];
+    setInterval(() => {
+        starTick++;
+        renderDetailedStar();
+    }, 140);
+
+    function setStar(color, aktif, radius = 1.0, fase = "", kelas = "-") {
+        starState = { color, aktif, radius, fase, kelas };
+        renderDetailedStar();
+        const cv = $("star-canvas");
+        cv.style.filter = aktif ? "drop-shadow(0 0 10px " + color + ")" : "none";
+        $("hud-star-cls").textContent = "KLS " + kelas;
+        $("hud-star-rad").textContent = radius >= 100 ? Math.round(radius) + " R☉" : Number(radius).toFixed(2) + " R☉";
+    }
+
+    /* ===== GRAFIK TEMPERATUR & DIAGRAM HERTZSPRUNG-RUSSELL (H-R) ===== */
+    const KELAS_REF = [
+        { cls: "O", temp: 35000, color: "#41a6f6", range: "≥ 30.000 K", desc: "Biru Terang (Zeta Puppis)" },
+        { cls: "B", temp: 20000, color: "#9be0ff", range: "10.000–29.999 K", desc: "Biru-Putih (Rigel, Spica)" },
+        { cls: "A", temp: 8750,  color: "#f4f4f4", range: "7.500–9.999 K", desc: "Putih (Sirius, Vega)" },
+        { cls: "F", temp: 6750,  color: "#fff0a8", range: "6.000–7.499 K", desc: "Putih-Kuning (Procyon)" },
+        { cls: "G", temp: 5600,  color: "#ffcd75", range: "5.200–5.999 K", desc: "Kuning (Matahari 5.772 K)" },
+        { cls: "K", temp: 4450,  color: "#ef7d57", range: "3.700–5.199 K", desc: "Jingga (Arcturus, Aldebaran)" },
+        { cls: "M", temp: 3000,  color: "#b13e53", range: "< 3.700 K", desc: "Merah (Betelgeuse, Proxima)" }
+    ];
     let inputTemp = 0;
+    let inputLuminosity = 0;
+    let activeClassCode = "";
+    let activeStarColor = "#38b764";
+    let chartScaleMode = "linear";
+    let activeChartTab = "temp";
+
+    function updateThermalExtras(suhu, kelasCode) {
+        if (!suhu || suhu <= 0) {
+            $("wien-pill").innerHTML = "&lambda;<sub>max</sub>: - nm";
+            $("spectrum-needle").style.left = "50%";
+            $("kpi-solar-temp").textContent = "- × T☉";
+            $("kpi-solar-flux").textContent = "- × F☉";
+            $("kpi-class-diff").textContent = "-";
+            renderSpectralRefTable("");
+            return;
+        }
+
+        const lam = 2897771.955 / suhu;
+        let band = "Tampak";
+        if (lam < 380) band = "UV";
+        else if (lam <= 450) band = "Biru-Ungu";
+        else if (lam <= 495) band = "Biru-Sian";
+        else if (lam <= 570) band = "Hijau-Kuning";
+        else if (lam <= 620) band = "Jingga";
+        else if (lam <= 750) band = "Merah";
+        else band = "Inframerah";
+
+        $("wien-pill").innerHTML = `&lambda;<sub>max</sub>: ${lam.toFixed(1)} nm (${band})`;
+        const pct = Math.min(97, Math.max(3, ((lam - 200) / (1000 - 200)) * 100));
+        $("spectrum-needle").style.left = pct + "%";
+
+        const ratioT = suhu / 5772;
+        const ratioF = Math.pow(ratioT, 4);
+        const nearest = KELAS_REF.reduce((a, b) =>
+            Math.abs(b.temp - suhu) < Math.abs(a.temp - suhu) ? b : a
+        );
+        const diff = Math.round(suhu - nearest.temp);
+
+        $("kpi-solar-temp").textContent = ratioT.toFixed(2) + " × T☉";
+        $("kpi-solar-flux").textContent = ratioF >= 100 ? ratioF.toExponential(1) + " F☉" : ratioF.toFixed(2) + " × F☉";
+        $("kpi-class-diff").textContent = `${diff >= 0 ? "+" : ""}${diff} K (${nearest.cls})`;
+
+        renderSpectralRefTable(kelasCode);
+    }
+
+    function renderSpectralRefTable(highlightCls) {
+        const tbody = $("spectral-ref-body");
+        if (!tbody) return;
+        tbody.innerHTML = KELAS_REF.map(item => {
+            const lamRef = Math.round(2897771.955 / item.temp);
+            const active = item.cls === highlightCls;
+            return `
+                <tr class="${active ? "row-highlight" : ""}">
+                    <td><span class="color-chip" style="background:${item.color}"></span><strong>${item.cls}</strong></td>
+                    <td>${item.range}</td>
+                    <td>~${lamRef} nm</td>
+                    <td>${item.desc}${active ? " ◀" : ""}</td>
+                </tr>
+            `;
+        }).join("");
+    }
 
     function drawChart() {
         const cv = $("stellarChart"), x = cv.getContext("2d");
         cv.width = cv.clientWidth || 480;
-        cv.height = cv.clientHeight || 300;
-        const W = cv.width, H = cv.height, L = 48, B = 34, T = 26, R = 10;
-        const bars = KELAS.concat([["INPUT", inputTemp, "#38b764"]]);
+        cv.height = 220;
+        const W = cv.width, H = cv.height, L = 48, B = 28, T = 22, R = 10;
+        const bars = KELAS_REF.map(k => [k.cls, k.temp, k.color]).concat([["INPUT", inputTemp, "#38b764"]]);
         const max = Math.max(40000, inputTemp * 1.1);
+        const minLog = 1000;
+
+        function mapY(val) {
+            if (val <= 0) return H - B;
+            if (chartScaleMode === "log") {
+                const v = Math.max(minLog, val);
+                const norm = (Math.log10(v) - Math.log10(minLog)) / (Math.log10(max) - Math.log10(minLog));
+                return Math.round(H - B - (H - B - T) * Math.max(0, norm));
+            }
+            return Math.round(H - B - (H - B - T) * (val / max));
+        }
 
         x.fillStyle = "#141013";
         x.fillRect(0, 0, W, H);
-        x.font = "10px 'Silkscreen', monospace";
+        x.font = "9px 'Silkscreen', monospace";
 
-        for (let g = 0; g <= 4; g++) {
-            const y = Math.round(H - B - (H - B - T) * g / 4);
+        const gridTicks = chartScaleMode === "log"
+            ? [1000, 3000, 10000, 35000]
+            : [0, Math.round(max * 0.25), Math.round(max * 0.5), Math.round(max * 0.75), Math.round(max)];
+
+        gridTicks.forEach((val) => {
+            const y = mapY(val);
             x.fillStyle = "#29366f";
-            x.fillRect(L, y, W - L - R, 2);
+            x.fillRect(L, y, W - L - R, 1);
             x.fillStyle = "#94b0c2";
             x.textAlign = "right";
-            x.fillText(Math.round(max * g / 4000) + "k", L - 6, y + 4);
-        }
+            x.fillText(val >= 1000 ? Math.round(val / 1000) + "k" : String(val), L - 6, y + 3);
+        });
 
-        const slot = (W - L - R) / bars.length, bw = Math.floor(slot * 0.62);
+        const slot = (W - L - R) / bars.length, bw = Math.floor(slot * 0.60);
         bars.forEach((b, i) => {
-            const h = Math.round((H - B - T) * b[1] / max);
-            const bx = Math.round(L + slot * i + (slot - bw) / 2), by = H - B - h;
-            if (h > 0) {
+            const by = mapY(b[1]);
+            const h = Math.max(0, (H - B) - by);
+            const bx = Math.round(L + slot * i + (slot - bw) / 2);
+            if (h > 0 && b[1] > 0) {
                 x.fillStyle = "#000";
-                x.fillRect(bx - 3, by - 3, bw + 6, h + 3);
+                x.fillRect(bx - 2, by - 2, bw + 4, h + 2);
                 x.fillStyle = b[2];
                 x.fillRect(bx, by, bw, h);
                 x.fillStyle = "rgba(255,255,255,.35)";
-                x.fillRect(bx, by, 4, h);
+                x.fillRect(bx, by, 3, h);
                 x.fillStyle = "#f4f4f4";
                 x.textAlign = "center";
-                x.fillText(String(Math.round(b[1])), bx + bw / 2, by - 8);
+                x.fillText(String(Math.round(b[1])), bx + bw / 2, by - 6);
             }
             x.textAlign = "center";
             x.fillStyle = i === 7 ? "#38b764" : "#ffcd75";
-            x.fillText(b[0], bx + bw / 2, H - 12);
+            x.fillText(b[0], bx + bw / 2, H - 10);
         });
+
+        const sunY = mapY(5772);
+        x.save();
+        x.strokeStyle = "#73eff7";
+        x.setLineDash([4, 3]);
+        x.lineWidth = 1.5;
+        x.beginPath();
+        x.moveTo(L, sunY);
+        x.lineTo(W - R, sunY);
+        x.stroke();
+        x.restore();
+        x.fillStyle = "#73eff7";
+        x.textAlign = "right";
+        x.fillText("T☉ 5772K", W - R - 2, sunY - 4);
     }
+
+    /* ===== DIAGRAM HERTZSPRUNG-RUSSELL (T PANAS DI KIRI -> DINGIN DI KANAN) ===== */
+    function drawHRDiagram() {
+        const cv = $("hrDiagramCanvas");
+        if (!cv) return;
+        const x = cv.getContext("2d");
+        cv.width = cv.clientWidth || 480;
+        cv.height = 220;
+        const W = cv.width, H = cv.height, L = 52, B = 28, T = 20, R = 14;
+
+        const minLogT = Math.log10(2500), maxLogT = Math.log10(40000);
+        const minLogL = -4, maxLogL = 6;
+
+        function mapX(temp) {
+            const clamped = Math.min(40000, Math.max(2500, temp));
+            const norm = (maxLogT - Math.log10(clamped)) / (maxLogT - minLogT);
+            return Math.round(L + norm * (W - L - R));
+        }
+        function mapY(lum) {
+            const clamped = Math.min(1e6, Math.max(1e-4, lum));
+            const norm = (Math.log10(clamped) - minLogL) / (maxLogL - minLogL);
+            return Math.round(H - B - norm * (H - B - T));
+        }
+
+        x.fillStyle = "#141013";
+        x.fillRect(0, 0, W, H);
+        x.font = "8px 'Silkscreen', monospace";
+
+        [-4, -2, 0, 2, 4, 6].forEach((exp) => {
+            const py = mapY(Math.pow(10, exp));
+            x.fillStyle = "#232d5c";
+            x.fillRect(L, py, W - L - R, 1);
+            x.fillStyle = "#94b0c2";
+            x.textAlign = "right";
+            x.fillText("10^" + exp, L - 5, py + 3);
+        });
+
+        KELAS_REF.forEach((k) => {
+            const px = mapX(k.temp);
+            x.fillStyle = "#232d5c";
+            x.fillRect(px, T, 1, H - B - T);
+            x.fillStyle = k.color;
+            x.textAlign = "center";
+            x.fillText(k.cls, px, H - 10);
+        });
+
+        x.save();
+        x.strokeStyle = "rgba(255, 205, 117, 0.28)";
+        x.lineWidth = 10;
+        x.lineCap = "round";
+        x.beginPath();
+        x.moveTo(mapX(32000), mapY(1e5));
+        x.lineTo(mapX(5772), mapY(1));
+        x.lineTo(mapX(3000), mapY(1e-3));
+        x.stroke();
+        x.restore();
+
+        x.fillStyle = "rgba(255,255,255,0.45)";
+        x.textAlign = "left";
+        x.fillText("HYPER / SUPERGIANT", L + 8, mapY(1e5) + 3);
+        x.fillText("DERET UTAMA", mapX(12000), mapY(20) - 8);
+        x.fillText("WHITE DWARF", mapX(18000), mapY(1e-2) + 12);
+
+        const sunX = mapX(5772), sunY = mapY(1);
+        x.fillStyle = "#ffcd75";
+        x.fillRect(sunX - 3, sunY - 3, 6, 6);
+        x.fillText("☉", sunX + 5, sunY + 3);
+
+        if (inputTemp > 0) {
+            const ix = mapX(inputTemp);
+            const iy = mapY(inputLuminosity > 0 ? inputLuminosity : 1);
+            x.strokeStyle = "#38b764";
+            x.lineWidth = 2;
+            x.strokeRect(ix - 6, iy - 6, 12, 12);
+            x.fillStyle = activeStarColor || "#38b764";
+            x.fillRect(ix - 3, iy - 3, 6, 6);
+            x.fillStyle = "#38b764";
+            x.textAlign = ix > W - 70 ? "right" : "left";
+            x.fillText("INPUT", ix + (ix > W - 70 ? -9 : 9), iy + 3);
+        }
+    }
+
+    function refreshActiveVisualChart() {
+        if (activeChartTab === "temp") {
+            $("stellarChart").hidden = false;
+            $("hrDiagramCanvas").hidden = true;
+            $("temp-scale-toolbar").style.display = "flex";
+            drawChart();
+        } else {
+            $("stellarChart").hidden = true;
+            $("hrDiagramCanvas").hidden = false;
+            $("temp-scale-toolbar").style.display = "none";
+            drawHRDiagram();
+        }
+    }
+
+    $("tab-mode-temp").addEventListener("click", function () {
+        activeChartTab = "temp";
+        this.classList.add("active");
+        $("tab-mode-hr").classList.remove("active");
+        SFX.blip();
+        refreshActiveVisualChart();
+    });
+
+    $("tab-mode-hr").addEventListener("click", function () {
+        activeChartTab = "hr";
+        this.classList.add("active");
+        $("tab-mode-temp").classList.remove("active");
+        SFX.blip();
+        refreshActiveVisualChart();
+    });
+
+    $("btn-scale-linear").addEventListener("click", function () {
+        chartScaleMode = "linear";
+        this.classList.add("active");
+        $("btn-scale-log").classList.remove("active");
+        SFX.blip();
+        drawChart();
+    });
+
+    $("btn-scale-log").addEventListener("click", function () {
+        chartScaleMode = "log";
+        this.classList.add("active");
+        $("btn-scale-linear").classList.remove("active");
+        SFX.blip();
+        drawChart();
+    });
+
+    /* ===== FILTER & PENCARIAN ROSTER STARS.CSV ===== */
+    const rosterSearchInput = $("roster-search-input");
+    const rosterTbody = $("roster-tbody");
+    const rosterVisibleCount = $("roster-visible-count");
+    let activeRosterClass = "ALL";
+
+    function filterRosterTable() {
+        if (!rosterTbody) return;
+        const q = (rosterSearchInput.value || "").trim().toLowerCase();
+        const rows = rosterTbody.querySelectorAll("tr.star-row");
+        let shown = 0;
+
+        rows.forEach((row) => {
+            const nameMatch = !q || (row.dataset.name || "").includes(q);
+            const clsMatch = activeRosterClass === "ALL" || (row.dataset.cls || "") === activeRosterClass;
+            const visible = nameMatch && clsMatch;
+            row.style.display = visible ? "" : "none";
+            if (visible) shown++;
+        });
+
+        if (rosterVisibleCount) {
+            rosterVisibleCount.textContent = `Menampilkan ${shown} dari ${rows.length} bintang`;
+        }
+    }
+
+    if (rosterSearchInput) {
+        rosterSearchInput.addEventListener("input", filterRosterTable);
+    }
+
+    document.querySelectorAll("#roster-class-filters .filter-pill").forEach((pill) => {
+        pill.addEventListener("click", () => {
+            activeRosterClass = pill.dataset.cls;
+            document.querySelectorAll("#roster-class-filters .filter-pill").forEach((p) =>
+                p.classList.toggle("active", p === pill)
+            );
+            SFX.blip();
+            filterRosterTable();
+        });
+    });
 
     /* ===== EFEK MENGETIK ===== */
     function typeText(el, text) {
@@ -332,7 +1408,14 @@
             return;
         }
         const nilai = (el) => (el.value !== "" ? parseFloat(el.value) : null);
+        const radVal = nilai(inputRad) || 1.0;
+        const lumVal = nilai(inputLum) || 1.0;
         const payload = { suhu: suhu, luminositas: nilai(inputLum), radius: nilai(inputRad), magnitudo: nilai(inputAm) };
+
+        const btnScan = $("btn-hitung");
+        const oldBtnHtml = btnScan.innerHTML;
+        btnScan.disabled = true;
+        btnScan.innerHTML = "&#9203; MEMINDAI...";
 
         try {
             const res = await fetch("/api/klasifikasi", {
@@ -363,6 +1446,8 @@
             $("res-lambda").textContent = data.lambda_max;
             typeText($("res-deskripsi"), data.deskripsi);
 
+            updatePenjelasan(data);
+
             if (data.default_dipakai && data.default_dipakai.length) {
                 warnMsg.textContent = "! " + data.default_dipakai.join(", ") + " memakai nilai Matahari, fase evolusi AI bisa kurang akurat.";
             }
@@ -371,14 +1456,21 @@
             badge.textContent = "● TERKLASIFIKASI";
             badge.classList.add("badge-active");
 
-            setStar(data.warna_hex, true);
+            activeClassCode = (data.kelas_teori || data.ml_kelas || "").toUpperCase();
+            activeStarColor = data.warna_hex;
+            setStar(data.warna_hex, true, radVal, data.ml_fase, activeClassCode);
             inputTemp = data.suhu;
-            drawChart();
+            inputLuminosity = lumVal;
+            refreshActiveVisualChart();
+            updateThermalExtras(data.suhu, activeClassCode);
             data.cocok ? SFX.powerup() : SFX.coin();
         } catch (err) {
             console.error(err);
             errorMsg.textContent = "Gagal terhubung ke server Flask: " + err.message;
             SFX.hurt();
+        } finally {
+            btnScan.disabled = false;
+            btnScan.innerHTML = oldBtnHtml;
         }
     }
 
@@ -404,15 +1496,19 @@
         $("res-ml-fase").textContent = "-";
         $("res-lambda").textContent = "-";
         $("res-deskripsi").innerHTML = "Isi <strong>Suhu (K)</strong> (plus L, R, A_M bila ada) atau klik satu bintang di roster bawah untuk mulai scan.";
+        resetPenjelasan();
         const badge = $("status-badge");
         badge.textContent = "● MENUNGGU INPUT";
         badge.classList.remove("badge-active");
-        setStar("#3a4b96", false);
+        activeClassCode = "";
+        setStar("#3a4b96", false, 1.0, "", "-");
         inputTemp = 0;
-        drawChart();
+        inputLuminosity = 0;
+        refreshActiveVisualChart();
+        updateThermalExtras(0, "");
     });
 
-    /* ===== KLIK BARIS ROSTER (global, dipanggil dari onclick tabel) ===== */
+    /* ===== KLIK BARIS ROSTER ===== */
     window.pilihDariTabel = function (suhu, lum, rad, am) {
         inputSuhu.value = suhu;
         inputLum.value = lum;
@@ -424,10 +1520,11 @@
     };
 
     /* ===== INISIALISASI ===== */
-    setStar("#3a4b96", false);
-    drawChart();
-    window.addEventListener("resize", drawChart);
-    if (document.fonts && document.fonts.ready) document.fonts.ready.then(drawChart);
+    setStar("#3a4b96", false, 1.0, "", "-");
+    renderSpectralRefTable("");
+    refreshActiveVisualChart();
+    window.addEventListener("resize", refreshActiveVisualChart);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(refreshActiveVisualChart);
     $("status-badge").textContent = "● MENUNGGU INPUT";
 })();
 </script>

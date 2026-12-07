@@ -221,3 +221,7 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Large HYG dataset CSV files
+hyg_v42.csv
+hyg*.csv
