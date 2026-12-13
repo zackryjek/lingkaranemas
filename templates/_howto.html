@@ -1,0 +1,365 @@
+{# ===== HOW TO PLAY: dipakai oleh menu.html dan index.html (include sebelum </body>) ===== #}
+<style>
+  /* ===== POP-UP HOW TO PLAY (gaya RPG 16-bit) ===== */
+  .hw-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 99990;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 14px;
+    background: rgba(8, 10, 20, 0.88);
+  }
+  .hw-backdrop.open { display: flex; }
+
+  .hw-box {
+    width: min(620px, 100%);
+    max-height: 90vh;
+    overflow-y: auto;
+    padding: 18px 20px 20px;
+    background: #1d254c;
+    color: #f4f4f4;
+    border: 4px solid #94b0c2;
+    outline: 4px solid #000;
+    box-shadow: 8px 8px 0 4px #000;
+  }
+
+  .hw-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    padding-bottom: 10px;
+    margin-bottom: 12px;
+    border-bottom: 3px solid var(--purple, #5d275d);
+  }
+  .hw-head h2 {
+    font-family: 'Press Start 2P', monospace;
+    font-size: .8rem;
+    line-height: 1.5;
+    color: var(--yellow, #ffcd75);
+    text-shadow: 3px 3px 0 #000;
+  }
+  .hw-x {
+    font-family: 'Press Start 2P', monospace;
+    font-size: .6rem;
+    padding: 8px 10px;
+    background: var(--red, #b13e53);
+    color: #fff;
+    border: 3px solid #fff;
+    box-shadow: 3px 3px 0 #000;
+    cursor: pointer;
+  }
+  .hw-x:hover { background: #c94a61; }
+
+  .hw-lead {
+    font-family: 'VT323', monospace;
+    font-size: 1.3rem;
+    line-height: 1.25;
+    color: #d6dff5;
+    margin-bottom: 14px;
+  }
+
+  .hw-steps { list-style: none; display: grid; gap: 10px; margin-bottom: 14px; }
+  .hw-steps li {
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+    background: #141829;
+    border: 3px solid #29366f;
+    padding: 10px 12px;
+  }
+  .hw-num {
+    flex: 0 0 auto;
+    width: 30px; height: 30px;
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Press Start 2P', monospace;
+    font-size: .6rem;
+    color: #000;
+    background: var(--yellow, #ffcd75);
+    border: 3px solid #000;
+    box-shadow: inset 3px 3px 0 rgba(255,255,255,.45), inset -3px -3px 0 rgba(0,0,0,.25);
+  }
+  .hw-steps strong {
+    display: block;
+    font-family: 'Silkscreen', monospace;
+    font-size: .8rem;
+    color: var(--cyan, #41a6f6);
+    margin-bottom: 3px;
+  }
+  .hw-steps p {
+    font-family: 'VT323', monospace;
+    font-size: 1.25rem;
+    line-height: 1.2;
+    color: #e2e8f0;
+  }
+  .hw-steps em { color: var(--green, #38b764); font-style: normal; }
+  .hw-steps b { color: var(--yellow, #ffcd75); font-weight: normal; }
+
+  .hw-gloss {
+    background: #231d2b;
+    border-left: 6px solid var(--orange, #ef7d57);
+    padding: 10px 12px;
+    margin-bottom: 16px;
+  }
+  .hw-gloss h3 {
+    font-family: 'Press Start 2P', monospace;
+    font-size: .55rem;
+    line-height: 1.6;
+    color: var(--orange, #ef7d57);
+    border: 0;
+    margin: 0 0 6px;
+    padding: 0;
+  }
+  .hw-gloss dt {
+    font-family: 'Silkscreen', monospace;
+    font-size: .72rem;
+    color: var(--yellow, #ffcd75);
+    margin-top: 6px;
+  }
+  .hw-gloss dd {
+    font-family: 'VT323', monospace;
+    font-size: 1.2rem;
+    line-height: 1.2;
+    color: #ffd6c9;
+  }
+
+  .hw-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+  .hw-btn {
+    flex: 1 1 150px;
+    display: inline-block;
+    text-align: center;
+    text-decoration: none;
+    font-family: 'Press Start 2P', monospace;
+    font-size: .58rem;
+    line-height: 1.6;
+    padding: 12px 10px;
+    background: var(--yellow, #ffcd75);
+    color: #000;
+    border-top: 4px solid #fff;
+    border-left: 4px solid #fff;
+    border-right: 4px solid #b57b24;
+    border-bottom: 4px solid #b57b24;
+    outline: 3px solid #000;
+    box-shadow: 4px 4px 0 3px #000;
+    cursor: pointer;
+  }
+  .hw-btn:hover { background: #ffe29e; }
+  .hw-btn:active { transform: translate(4px, 4px); box-shadow: 0 0 0 3px #000; }
+  .hw-alt { background: var(--green, #38b764); }
+  .hw-alt:hover { background: #5fd68a; }
+  .hw-ghost { background: var(--red, #b13e53); color: #fff; border-right-color: var(--purple, #5d275d); border-bottom-color: var(--purple, #5d275d); border-top-color: var(--orange, #ef7d57); border-left-color: var(--orange, #ef7d57); }
+  .hw-ghost:hover { background: #c94a61; }
+
+  /* Strip petunjuk singkat di atas form scanner (latar krem) */
+  .howto-strip {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 10px;
+    margin: -4px 0 12px;
+    padding: 6px 8px;
+    background: rgba(20, 16, 19, 0.1);
+    border: 2px dashed #5c5346;
+    font-family: 'Silkscreen', monospace;
+    font-size: .62rem;
+    line-height: 1.5;
+    color: #141013;
+  }
+  .howto-strip b {
+    display: inline-block;
+    min-width: 18px;
+    text-align: center;
+    background: #141013;
+    color: #ffcd75;
+    padding: 1px 4px;
+    margin-right: 3px;
+  }
+  .howto-strip button {
+    font-family: 'Press Start 2P', monospace;
+    font-size: .5rem;
+    padding: 5px 7px;
+    background: #1a1c2c;
+    color: #ffcd75;
+    border: 2px solid #141013;
+    box-shadow: 2px 2px 0 #141013;
+    cursor: pointer;
+    margin-left: auto;
+  }
+  .howto-strip button:hover { background: #29366f; color: #73eff7; }
+
+  @media (max-width: 520px) {
+    .hw-box { padding: 14px; }
+    .hw-head h2 { font-size: .65rem; }
+  }
+</style>
+
+<div id="howto-modal" class="hw-backdrop" role="dialog" aria-modal="true" aria-labelledby="hw-title" aria-hidden="true">
+  <div class="hw-box">
+    <div class="hw-head">
+      <h2 id="hw-title">? HOW TO PLAY</h2>
+      <button type="button" class="hw-x" id="hw-close-x" aria-label="Tutup panduan">X</button>
+    </div>
+
+    <p class="hw-lead">
+      Aplikasi ini menebak <b style="color:#ffcd75;font-weight:normal">jenis dan tahap hidup sebuah bintang</b> hanya dari suhunya. Tidak perlu paham astronomi, ikuti 5 langkah ini:
+    </p>
+
+    <ol class="hw-steps">
+      <li>
+        <span class="hw-num">1</span>
+        <div>
+          <strong>MASUK KE SCANNER</strong>
+          <p>Tekan <b>PLAY</b> di menu awal untuk membuka Scanner Bintang.</p>
+        </div>
+      </li>
+      <li>
+        <span class="hw-num">2</span>
+        <div>
+          <strong>ISI SUHU BINTANG</strong>
+          <p>Ketik suhu permukaan dalam Kelvin (K). Ini <em>satu-satunya kolom wajib</em>. Contoh: <b>5778</b> untuk Matahari.</p>
+        </div>
+      </li>
+      <li>
+        <span class="hw-num">3</span>
+        <div>
+          <strong>KOLOM LAIN BOLEH KOSONG</strong>
+          <p>Luminositas (L), radius (R), dan magnitudo (A_M) membantu AI menebak tahap hidup bintang. Kalau kosong, dipakai nilai Matahari.</p>
+        </div>
+      </li>
+      <li>
+        <span class="hw-num">4</span>
+        <div>
+          <strong>TEKAN SCAN</strong>
+          <p>Klik <b>SCAN BINTANG</b> atau tekan Enter. Malas mengetik? Pakai tombol <b>PRESET</b> (Matahari, Sirius, dll.) atau klik satu baris di tabel Roster.</p>
+        </div>
+      </li>
+      <li>
+        <span class="hw-num">5</span>
+        <div>
+          <strong>BACA HASILNYA</strong>
+          <p>Empat kartu menampilkan: kelas menurut <em>Teori Harvard</em>, tebakan <em>AI</em>, fase evolusi, dan puncak radiasi. Kotak <b>Interpretasi</b> di bawahnya menjelaskan artinya dengan bahasa sederhana.</p>
+        </div>
+      </li>
+    </ol>
+
+    <div class="hw-gloss">
+      <h3>ISTILAH SINGKAT</h3>
+      <dl>
+        <dt>KELAS SPEKTRAL (O B A F G K M)</dt>
+        <dd>Golongan bintang menurut suhu: O paling panas (biru), M paling dingin (merah). Matahari kelas G.</dd>
+        <dt>FASE EVOLUSI</dt>
+        <dd>Tahap hidup bintang, misalnya katai merah, deret utama, atau maharaksasa.</dd>
+        <dt>KEYAKINAN MODEL</dt>
+        <dd>Seberapa mantap tebakan AI, berupa skor relatif, bukan kepastian.</dd>
+        <dt>TEORI &ne; AI?</dt>
+        <dd>Tidak masalah. Teori Harvard hanya melihat suhu, sedangkan AI juga melihat L, R, dan A_M. Isi kolom itu agar tebakan AI lebih tepat.</dd>
+      </dl>
+    </div>
+
+    <div class="hw-actions">
+      <button type="button" class="hw-btn" id="hw-ok">MENGERTI!</button>
+      {% if howto_scanner %}
+      <button type="button" class="hw-btn hw-alt" id="hw-try">COBA: MATAHARI</button>
+      {% else %}
+      <a class="hw-btn hw-alt" href="{{ url_for('index') }}" id="hw-go">MAIN SEKARANG &#9654;</a>
+      {% endif %}
+      <a class="hw-btn hw-ghost" href="{{ url_for('teori') }}">BELAJAR TEORI</a>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  "use strict";
+  const KEY = "stellar_a07_howto_seen";
+  const modal = document.getElementById("howto-modal");
+  if (!modal) return;
+  let lastFocus = null;
+  let ctx = null;
+
+  // Bunyi kecil (mengikuti pengaturan SFX/BGM yang sudah ada)
+  function blip(f) {
+    if (localStorage.getItem("stellar_a07_bgm_enabled") === "0") return;
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      ctx = ctx || new AC();
+      if (ctx.state !== "running") return;
+      const t = ctx.currentTime, o = ctx.createOscillator(), g = ctx.createGain();
+      o.type = "square"; o.frequency.setValueAtTime(f || 520, t);
+      g.gain.setValueAtTime(0.05, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.08);
+      o.connect(g); g.connect(ctx.destination); o.start(); o.stop(t + 0.08);
+    } catch (e) {}
+  }
+
+  function isOpen() { return modal.classList.contains("open"); }
+
+  function openHowTo() {
+    if (isOpen()) return;
+    lastFocus = document.activeElement;
+    modal.classList.add("open");
+    modal.setAttribute("aria-hidden", "false");
+    blip(660);
+    const box = modal.querySelector(".hw-box");
+    if (box) box.scrollTop = 0;                 // selalu mulai dari judul
+    const ok = document.getElementById("hw-ok");
+    if (ok) ok.focus({ preventScroll: true });  // fokus tanpa menggulung ke bawah
+  }
+
+  function closeHowTo() {
+    if (!isOpen()) return;
+    modal.classList.remove("open");
+    modal.setAttribute("aria-hidden", "true");
+    try { localStorage.setItem(KEY, "1"); } catch (e) {}
+    blip(440);
+    if (lastFocus && lastFocus.focus) lastFocus.focus();
+  }
+
+  window.openHowTo = openHowTo;
+
+  // Semua elemen dengan atribut data-howto membuka panduan
+  document.querySelectorAll("[data-howto]").forEach((el) => {
+    el.addEventListener("click", (e) => { e.preventDefault(); e.stopPropagation(); openHowTo(); });
+  });
+
+  document.getElementById("hw-close-x").addEventListener("click", closeHowTo);
+  document.getElementById("hw-ok").addEventListener("click", closeHowTo);
+  modal.addEventListener("click", (e) => { if (e.target === modal) closeHowTo(); });
+
+  const tryBtn = document.getElementById("hw-try");
+  if (tryBtn) {
+    tryBtn.addEventListener("click", () => {
+      closeHowTo();
+      const sun = document.querySelector('.preset-btn[data-preset="sun"]');
+      if (sun) sun.click();
+    });
+  }
+
+  // Saat panduan terbuka: Esc menutup, panah/WASD tidak menggerakkan menu di belakangnya, Tab tetap di dalam kotak
+  document.addEventListener("keydown", (e) => {
+    if (!isOpen()) return;
+    if (e.key === "Escape") { e.preventDefault(); e.stopImmediatePropagation(); closeHowTo(); return; }
+    if (e.key === "Tab") {
+      const f = modal.querySelectorAll("button, a[href]");
+      if (!f.length) return;
+      const first = f[0], last = f[f.length - 1];
+      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+      e.stopImmediatePropagation();
+      return;
+    }
+    if (["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "w", "W", "s", "S"].indexOf(e.key) !== -1) {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+    }
+  }, true);
+
+  {% if howto_scanner %}
+  // Di halaman scanner: tampilkan otomatis SEKALI untuk pengunjung baru
+  let seen = false;
+  try { seen = localStorage.getItem(KEY) === "1"; } catch (e) {}
+  if (!seen) setTimeout(openHowTo, 700);
+  {% endif %}
+})();
+</script>
