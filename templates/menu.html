@@ -224,6 +224,37 @@
       height: 100%;
     }
 
+    /* ===== TOMBOL DOWNLOAD EXE (WINDOWS .ZIP) ===== */
+    .download-exe-wrap {
+      margin-top: 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn-download-exe {
+      background: #ffcd75;
+      color: #141013;
+      border-color: #000;
+      box-shadow: inset -3px -3px 0 #b87a24, inset 3px 3px 0 #fff0a8, 4px 4px 0 #000;
+      font-size: 0.72rem;
+    }
+
+    .btn-download-exe:hover,
+    .btn-download-exe.is-selected {
+      background: #fff0a8;
+      color: #141013;
+    }
+
+    .download-exe-note {
+      font-family: 'Silkscreen', monospace;
+      font-size: 10px;
+      color: #9be0ff;
+      text-align: center;
+      line-height: 1.35;
+    }
+
     /* ===== TOMBOL KONTROL BGM POJOK KANAN BAWAH ===== */
     #stellar-bgm-toggle {
       position: fixed;
@@ -320,6 +351,16 @@
         <a href="{{ url_for('teori') }}" class="btn btn-secondary start-btn"><span class="cursor">&#9654;</span>&#9776; TEORI</a>
         <a href="{{ url_for('about') }}" class="btn btn-secondary start-btn"><span class="cursor">&#9654;</span>&#9733; ABOUT US</a>
         <a href="#flowchart" class="btn btn-secondary start-btn"><span class="cursor">&#9654;</span>&#9635; FLOWCHART</a>
+      </div>
+
+      <div class="download-exe-wrap">
+        <a
+          href="https://github.com/zackryjek/lingkaranemas/releases/download/v1.0.0/AstroClass.zip"
+          class="btn start-btn btn-download-exe"
+          download="AstroClass.zip"
+          rel="noopener noreferrer"
+        ><span class="cursor">&#9654;</span>&#11015; DOWNLOAD EXE (WINDOWS .ZIP)</a>
+        <span class="download-exe-note">Khusus Windows &bull; Ekstrak ZIP lalu jalankan AstroClass.exe</span>
       </div>
 
       <p class="menu-hint">
@@ -806,6 +847,10 @@
       }
 
       document.querySelectorAll('a[href="#flowchart"]').forEach((btn) => {
+        btn.addEventListener("click", () => SFX.confirm());
+      });
+
+      document.querySelectorAll('a.btn-download-exe').forEach((btn) => {
         btn.addEventListener("click", () => SFX.confirm());
       });
 
