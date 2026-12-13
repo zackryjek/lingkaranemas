@@ -409,6 +409,7 @@
             </div>
             <div class="hud-right">
                 <span class="badge" id="status-badge">&#9679; JS BELUM AKTIF</span>
+                <button type="button" class="toggle" id="btn-howto" data-howto>? CARA MAIN</button>
                 <button type="button" class="toggle" id="btn-crt">CRT: <span id="crt-label">ON</span></button>
                 <button type="button" class="toggle" id="btn-sfx">SFX/BGM: <span id="sfx-label">ON</span></button>
             </div>
@@ -468,6 +469,7 @@
         <div class="main-panel">
             <div class="rpg-cream control-box">
                 <h3>INPUT PARAMETER BINTANG</h3>
+                <p class="howto-strip"><span><b>1</b>Isi Suhu (K)</span><span><b>2</b>Tekan SCAN</span><span><b>3</b>Baca 4 kartu hasil</span><button type="button" data-howto>PANDUAN LENGKAP</button></p>
 
                 <!-- PRESET BINTANG TERKENAL -->
                 <div class="preset-bar">
@@ -1528,5 +1530,6 @@
     $("status-badge").textContent = "● MENUNGGU INPUT";
 })();
 </script>
+{% with howto_scanner = true %}{% include '_howto.html' %}{% endwith %}
 </body>
 </html>

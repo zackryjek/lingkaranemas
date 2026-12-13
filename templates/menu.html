@@ -316,6 +316,7 @@
 
       <div class="start-menu-btns">
         <a href="{{ url_for('index') }}" class="btn start-btn"><span class="cursor">&#9654;</span>&#9654; PLAY</a>
+        <a href="#howto" class="btn btn-secondary start-btn" data-howto><span class="cursor">&#9654;</span>? HOW TO PLAY</a>
         <a href="{{ url_for('teori') }}" class="btn btn-secondary start-btn"><span class="cursor">&#9654;</span>&#9776; TEORI</a>
         <a href="{{ url_for('about') }}" class="btn btn-secondary start-btn"><span class="cursor">&#9654;</span>&#9733; ABOUT US</a>
         <a href="#flowchart" class="btn btn-secondary start-btn"><span class="cursor">&#9654;</span>&#9635; FLOWCHART</a>
@@ -844,5 +845,6 @@
       pilih(0, false);
     })();
   </script>
+{% include '_howto.html' %}
 </body>
 </html>
